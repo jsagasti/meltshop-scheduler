@@ -1,4 +1,4 @@
-/* Meltshop model — pure simulation of the steel meltshop, no DOM.
+/* Meltshop scheduler model: planning rules and simulation of a steel meltshop, no DOM.
    Loads in the browser (window.Meltshop) or in Node (require). */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -6,135 +6,258 @@
 })(typeof self !== 'undefined' ? self : this, function () {
 'use strict';
 
-// ---------- tunable parameters (level definitions override some of them) ----------
-const PARAMS = [
-  { key:'shiftStartMin', group:'Shift', label:'Shift start', unit:'min after 00:00', def:360, min:0, max:1380, step:30 },
-  { key:'shiftMin', group:'Shift', label:'Shift length', unit:'min', def:720, min:60, max:1440, step:30 },
-  { key:'tons', group:'Shift', label:'Tons per heat', unit:'t', def:145, min:20, max:400 },
-
-  { key:'durEAF', group:'Durations', label:'EAF tap-to-tap', unit:'min', def:55, min:10, max:240, help:'The player can extend it without limit by dragging the right edge. Time beyond nominal costs temperature-loss dollars.' },
-  { key:'durLFRebar', group:'Durations', label:'LF minimum, rebar grades', unit:'min', def:35, min:5, max:240, help:'The LF adjusts itself between EAF and caster: never shorter than this, no maximum.' },
-  { key:'durLFSBQ', group:'Durations', label:'LF minimum, SBQ grades', unit:'min', def:50, min:5, max:240 },
-  { key:'lfMaxHold', group:'Durations', label:'Max extra time a ladle stays in the LF', unit:'min', def:45, min:0, max:600, help:'Beyond this the ladle leaves the LF and waits for the caster, losing temperature ($/min).' },
-  { key:'ccDur100', group:'Durations', label:'Casting time, 100 mm billet', unit:'min', def:60, min:10, max:240 },
-  { key:'ccDur130', group:'Durations', label:'Casting time, 130 mm billet', unit:'min', def:50, min:10, max:240 },
-  { key:'ccDur150', group:'Durations', label:'Casting time, 150 mm billet', unit:'min', def:45, min:10, max:240 },
-  { key:'ccDur160', group:'Durations', label:'Casting time, 160 mm billet', unit:'min', def:42, min:10, max:240 },
-  { key:'sbqCastFactorPct', group:'Durations', label:'SBQ casting time extra', unit:'%', def:15, min:0, max:100, help:'SBQ grades cast slower than rebar.' },
-  { key:'ccStretchPct', group:'Durations', label:'Max caster slow-down', unit:'%', def:20, min:0, max:200, help:'Casting slower to keep heats back to back.' },
-  { key:'gapEL', group:'Durations', label:'Transfer EAF → LF', unit:'min', def:10, min:0, max:60 },
-  { key:'gapLC', group:'Durations', label:'Transfer LF → caster', unit:'min', def:10, min:0, max:60 },
-
-  { key:'seqGapTol', group:'Caster rules', label:'Gap tolerated between heats', unit:'min', def:2, min:0, max:60, help:'Anything larger breaks the sequence and needs a caster start-up.' },
-  { key:'startupDur', group:'Caster rules', label:'Caster start-up after a break', unit:'min', def:25, min:5, max:180 },
-  { key:'tundishWearPct', group:'Caster rules', label:'Tundish wear per heat', unit:'%', def:20, min:1, max:100, help:'A change is forced when the remaining health is below the wear of the next heat.' },
-  { key:'tdDur', group:'Caster rules', label:'Planned tundish change', unit:'min', def:30, min:5, max:180 },
-  { key:'tdForcedDur', group:'Caster rules', label:'Forced tundish change', unit:'min', def:40, min:5, max:240 },
-  { key:'moldChangeDur', group:'Caster rules', label:'Mold change (incl. start-up)', unit:'min', def:45, min:5, max:240 },
-
-  { key:'refractoryWearPct', group:'EAF refractory', label:'Refractory wear per heat', unit:'%', def:30, min:1, max:100, help:'A repair is forced when the remaining health is below the wear of the next heat.' },
-  { key:'repairDur', group:'EAF refractory', label:'Planned repair (gunning)', unit:'min', def:10, min:5, max:240 },
-  { key:'repairForcedDur', group:'EAF refractory', label:'Forced repair', unit:'min', def:120, min:10, max:600 },
-
-  { key:'revenuePerHeat', group:'Dollars', label:'Margin per cast heat', unit:'$', def:25000, min:0, max:1e6, step:1000 },
-  { key:'repairCost', group:'Dollars', label:'Planned refractory repair', unit:'$', def:8000, min:0, max:1e6, step:500 },
-  { key:'repairForcedCost', group:'Dollars', label:'Forced refractory repair', unit:'$', def:40000, min:0, max:1e6, step:500 },
-  { key:'tundishCost', group:'Dollars', label:'Tundish change', unit:'$', def:5000, min:0, max:1e6, step:500 },
-  { key:'tundishForcedCost', group:'Dollars', label:'Forced tundish change', unit:'$', def:12000, min:0, max:1e6, step:500 },
-  { key:'moldChangeCost', group:'Dollars', label:'Mold change', unit:'$', def:6000, min:0, max:1e6, step:500 },
-  { key:'startupCost', group:'Dollars', label:'Caster start-up (broken sequence)', unit:'$', def:15000, min:0, max:1e6, step:500 },
-  { key:'tempLossPerMin', group:'Dollars', label:'Temperature loss while waiting', unit:'$/min', def:150, min:0, max:1e5, step:10 },
-
-  { key:'breakdownDurMin', group:'Disruptions', label:'Shortest sudden breakdown', unit:'min', def:30, min:5, max:600 },
-  { key:'breakdownDurMax', group:'Disruptions', label:'Longest sudden breakdown', unit:'min', def:90, min:5, max:600 },
-
-  { key:'seed', group:'Simulation', label:'Random seed', unit:'', def:7, min:0, max:999999 },
-  { key:'snap', group:'Simulation', label:'Snap when moving', unit:'min', def:5, min:1, max:30 },
-  { key:'windowMin', group:'Simulation', label:'Visible time window', unit:'min', def:480, min:120, max:1440, step:30 },
-];
 const ORDER = ['EAF', 'LF', 'CC'];
-const SIZES = [100, 130, 150, 160];
-const FAMILIES = ['rebar', 'sbq'];
+/** production lines, top to bottom on the board */
+const LINE_TYPES = [
+  { key:'scrap', type:'SCR', label:'Scrap bucket preparation', short:'Scrap lines', prefix:'SCRAP', min:0, max:6 },
+  { key:'eaf', type:'EAF', label:'Electric arc furnaces', short:'EAF', prefix:'EAF', min:1, max:6 },
+  { key:'lf', type:'LF', label:'Ladle furnaces', short:'LF', prefix:'LF', min:1, max:6 },
+  { key:'cc', type:'CC', label:'Casters', short:'CC', prefix:'CC', min:1, max:6 },
+];
+/** blocks the planner drags onto the board */
+const TOOLS = {
+  REPAIR:{ rowType:'EAF', durKey:'repairDur', label:'Refractory repair' },
+  TD:{ rowType:'CC', durKey:'tdDur', label:'Tundish change' },
+  DRAIN:{ rowType:'CC', durKey:'drainDur', label:'Voluntary drain' },
+};
+const GROUP_COLORS = ['#4F8BEB', '#C46FD9', '#E36FA0', '#9CC453', '#5AC8C8', '#D98E4F'];
 
-// ---------- levels ----------
-const LEVELS = [
-  { id:1, name:'One line', speed:1.0, eaf:1, lf:1, cc:1, sizes:[130], families:['rebar'], molds:[130], queueSize:6, target:9, variationPct:0, breakdowns:0, downtime:[],
-    blurb:'One furnace, one ladle furnace, one caster. Keep the caster fed back to back, repair the refractory and change the tundish before they run out.' },
-  { id:2, name:'Two furnaces', speed:1.15, eaf:2, lf:1, cc:1, sizes:[130], families:['rebar'], molds:[130], queueSize:6, target:9, variationPct:5, breakdowns:0, downtime:[],
-    blurb:'A second EAF makes the caster the bottleneck. Alternate furnaces and slow the caster down to keep the sequence unbroken.' },
-  { id:3, name:'Two casters', speed:1.3, eaf:2, lf:2, cc:2, sizes:[130, 150], families:['rebar'], molds:[130, 150], queueSize:7, target:12, variationPct:5, breakdowns:2, downtime:[{ row:'LF 2', start:240, dur:90 }],
-    blurb:'Two billet sizes and two casters. A heat on the wrong caster costs a mold change. Equipment now breaks down without warning, and LF 2 has a maintenance window.' },
-  { id:4, name:'Grades', speed:1.45, eaf:2, lf:2, cc:2, sizes:[130, 150, 160], families:['rebar', 'sbq'], molds:[130, 150], queueSize:7, target:11, variationPct:10, breakdowns:2, downtime:[{ row:'EAF 1', start:300, dur:60 }],
-    blurb:'SBQ grades need longer ladle treatment and cast slower. Switching family in a sequence needs a tundish change. Three billet sizes.' },
-  { id:5, name:'Three casters', speed:1.6, eaf:3, lf:2, cc:3, sizes:[100, 130, 150, 160], families:['rebar', 'sbq'], molds:[130, 150, 160], queueSize:8, target:13, variationPct:10, breakdowns:3, downtime:[{ row:'CC 2', start:200, dur:60 }],
-    blurb:'Three furnaces feeding three casters through two ladle furnaces. Four billet sizes, both grade families.' },
-  { id:6, name:'Full meltshop', speed:1.75, eaf:3, lf:3, cc:3, sizes:[100, 130, 150, 160], families:['rebar', 'sbq'], molds:[100, 130, 160], queueSize:8, target:15, variationPct:15, breakdowns:4, downtime:[{ row:'LF 1', start:150, dur:60 }, { row:'CC 3', start:420, dur:90 }],
-    blurb:'Everything at once, faster, with more variation and more breakdowns.' },
+// ---------- scalar parameters (shared with the configuration page) ----------
+const FIELDS = [
+  { path:'plant.ladleTons', page:'plant', group:'Heat', label:'Ladle size (steel per heat)', unit:'t', def:145, min:10, max:400, help:'Casting time = ladle size ÷ casting rate (t/h) for the mold, grade and length.' },
+
+  { path:'times.eafTapToTap', page:'times', group:'EAF', label:'Tap-to-tap with the default number of buckets', unit:'min', def:55, min:10, max:300 },
+  { path:'times.refractoryLife', page:'times', group:'EAF', label:'Heats between refractory repairs', unit:'heats', def:3, min:1, max:50, int:true, help:'Health drops 100/N % per heat. A heat that would run the furnace below zero is outlined red; if it starts anyway a forced repair is inserted.' },
+  { path:'times.repairDur', page:'times', group:'EAF', label:'Planned refractory repair (gunning)', unit:'min', def:10, min:1, max:600 },
+  { path:'times.repairForcedDur', page:'times', group:'EAF', label:'Forced refractory repair', unit:'min', def:120, min:1, max:1440 },
+
+  { path:'buckets.defaultPerHeat', page:'times', group:'Scrap buckets', label:'Buckets per heat (default)', unit:'buckets', def:2, min:1, max:6, int:true, help:'Each order can override it, and each heat in the queue can be changed with − / +.' },
+  { path:'buckets.prepMin', page:'times', group:'Scrap buckets', label:'Bucket preparation time', unit:'min', def:20, min:1, max:240 },
+  { path:'buckets.rechargeEvery', page:'times', group:'Scrap buckets', label:'Time between charges in the EAF', unit:'min', def:20, min:1, max:180, help:'Bucket 1 must be ready when the EAF starts, bucket 2 this many minutes later, bucket 3 twice as late, and so on.' },
+  { path:'buckets.eafPerExtraBucket', page:'times', group:'Scrap buckets', label:'EAF time per extra bucket', unit:'min', def:4, min:0, max:60, help:'Added to tap-to-tap for every bucket above the default, taken off for every bucket below.' },
+  { path:'buckets.maxLeadMin', page:'times', group:'Scrap buckets', label:'Earliest a bucket may be ready before its charge', unit:'min', def:120, min:0, max:1440, help:'Limits how far ahead buckets are prepared (number of buckets, yard space). Buckets are prepared as late as possible within this window.' },
+
+  { path:'times.gapEL', page:'times', group:'Transfers and LF', label:'Transfer EAF → LF', unit:'min', def:10, min:0, max:120 },
+  { path:'times.gapLC', page:'times', group:'Transfers and LF', label:'Transfer LF → caster', unit:'min', def:10, min:0, max:120 },
+  { path:'times.lfMaxHold', page:'times', group:'Transfers and LF', label:'Max extra time a ladle stays in the LF', unit:'min', def:45, min:0, max:600, help:'The LF lasts until the caster is ready, never shorter than the grade minimum. Beyond this extra time the ladle leaves the LF and waits at the caster.' },
+
+  { path:'times.ccStretchPct', page:'times', group:'Caster', label:'Max casting slow-down', unit:'%', def:20, min:0, max:200, help:'Used to keep heats back to back when the next ladle is a little late.' },
+  { path:'times.seqGapTol', page:'times', group:'Caster', label:'Gap tolerated between heats in a sequence', unit:'min', def:2, min:0, max:120, help:'A larger gap breaks the sequence and the next heat needs a cold start (time per mold on the Products page).' },
+  { path:'times.tundishLife', page:'times', group:'Caster', label:'Heats per tundish', unit:'heats', def:6, min:1, max:60, int:true, help:'Every cold start uses a new tundish. Within a sequence, a flying tundish change renews it.' },
+  { path:'times.tdDur', page:'times', group:'Caster', label:'Flying tundish change', unit:'min', def:30, min:1, max:600 },
+  { path:'times.tdForcedDur', page:'times', group:'Caster', label:'Forced tundish change (worn out)', unit:'min', def:40, min:1, max:600 },
+  { path:'times.moldChangeDur', page:'times', group:'Caster', label:'Mold change', unit:'min', def:45, min:1, max:600, help:'The caster stops; the next heat needs a cold start.' },
+  { path:'times.drainDur', page:'times', group:'Caster', label:'Voluntary drain', unit:'min', def:20, min:1, max:600, help:'Planned end of a sequence: the tundish is drained and the next heat needs a cold start.' },
+
+  { path:'sim.startMin', page:'sim', group:'Horizon', label:'Simulation start', unit:'time of day', def:360, min:0, max:1439, type:'time' },
+  { path:'sim.horizonMin', page:'sim', group:'Horizon', label:'Horizon length', unit:'min', def:1440, min:60, max:4320, step:60 },
+  { path:'sim.windowMin', page:'sim', group:'Horizon', label:'Visible time window', unit:'min', def:480, min:120, max:2880, step:30 },
+  { path:'sim.snap', page:'sim', group:'Horizon', label:'Snap when moving', unit:'min', def:5, min:1, max:30, int:true },
+  { path:'sim.queueSize', page:'sim', group:'Horizon', label:'Heats shown in the queue', unit:'heats', def:8, min:1, max:30, int:true },
+  { path:'sim.variationPct', page:'sim', group:'Disruptions', label:'Random variation of process times', unit:'±%', def:0, min:0, max:50 },
+  { path:'sim.breakdowns', page:'sim', group:'Disruptions', label:'Random breakdowns in the horizon', unit:'count', def:0, min:0, max:30, int:true },
+  { path:'sim.breakdownDurMin', page:'sim', group:'Disruptions', label:'Shortest breakdown', unit:'min', def:30, min:5, max:1440 },
+  { path:'sim.breakdownDurMax', page:'sim', group:'Disruptions', label:'Longest breakdown', unit:'min', def:90, min:5, max:1440 },
+  { path:'sim.seed', page:'sim', group:'Disruptions', label:'Random seed', unit:'', def:7, min:0, max:999999, int:true },
 ];
 
-function defaults(){ const o = {}; for (const p of PARAMS) o[p.key] = p.def; return o; }
+// ---------- list defaults ----------
+const DEFAULT_LISTS = {
+  plant:{
+    scrap:[{ name:'SCRAP 1' }, { name:'SCRAP 2' }],
+    eaf:[{ name:'EAF 1' }, { name:'EAF 2' }],
+    lf:[{ name:'LF 1' }, { name:'LF 2' }],
+    cc:[{ name:'CC 1', molds:['130', '150'], initialMold:'130' }, { name:'CC 2', molds:['100', '130', '150', '160'], initialMold:'150' }],
+  },
+  grades:[
+    { code:'B500', group:'Rebar', lfMin:35 },
+    { code:'A615 Gr60', group:'Rebar', lfMin:35 },
+    { code:'SAE 1008', group:'Low carbon', lfMin:40 },
+    { code:'SAE 1045', group:'SBQ', lfMin:50 },
+    { code:'42CrMo4', group:'SBQ', lfMin:55 },
+  ],
+  molds:[
+    { name:'100', coldStart:30, baseTph:145 },
+    { name:'130', coldStart:25, baseTph:174 },
+    { name:'150', coldStart:25, baseTph:193 },
+    { name:'160', coldStart:25, baseTph:207 },
+  ],
+  lengths:[6, 12],
+  orders:[
+    { id:'ORD-101', grade:'B500', mold:'130', length:12, heats:8, buckets:null },
+    { id:'ORD-102', grade:'SAE 1045', mold:'150', length:6, heats:4, buckets:3 },
+    { id:'ORD-103', grade:'A615 Gr60', mold:'150', length:12, heats:8, buckets:null },
+    { id:'ORD-104', grade:'SAE 1008', mold:'130', length:12, heats:6, buckets:null },
+    { id:'ORD-105', grade:'42CrMo4', mold:'160', length:6, heats:4, buckets:3 },
+    { id:'ORD-106', grade:'B500', mold:'130', length:6, heats:8, buckets:null },
+  ],
+  downtime:[{ line:'LF 2', at:'10:00', dur:90 }],
+};
+const tphKey = (mold, grade, len) => `${mold}|${grade}|${len}`;
+function defaultTph(){
+  const gf = { 'SAE 1045':.87, '42CrMo4':.85 }, lf = { 6:.97 }, t = {};
+  for (const m of DEFAULT_LISTS.molds) for (const g of DEFAULT_LISTS.grades) for (const l of DEFAULT_LISTS.lengths)
+    t[tphKey(m.name, g.code, l)] = Math.round(m.baseTph * (gf[g.code] || 1) * (lf[l] || 1));
+  return t;
+}
+
+// ---------- configuration helpers ----------
+const clone = o => JSON.parse(JSON.stringify(o));
+const isObj = x => x && typeof x === 'object' && !Array.isArray(x);
+const getPath = (o, p) => p.split('.').reduce((a, k) => a == null ? undefined : a[k], o);
+function setPath(o, p, v){ const ks = p.split('.'); let a = o; for (let i = 0; i < ks.length - 1; i++){ if (a[ks[i]] == null || typeof a[ks[i]] !== 'object') a[ks[i]] = {}; a = a[ks[i]]; } a[ks[ks.length - 1]] = v; }
+const str = (v, max, def) => { const s = v == null ? '' : String(v).trim().slice(0, max); return s || def; };
+const num = (v, lo, hi, def) => { if (v === '' || v == null) return def; const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : def; };
+function validTime(s){ const m = /^(\d{1,2}):(\d{2})$/.exec(String(s || '').trim()); if (!m || +m[1] > 23 || +m[2] > 59) return null; return m[1].padStart(2, '0') + ':' + m[2]; }
+const timeToMin = s => { const t = validTime(s); return t ? +t.slice(0, 2) * 60 + +t.slice(3) : 0; };
+const minToTime = m => { m = ((Math.round(m) % 1440) + 1440) % 1440; return String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0'); };
+function uniq(list, key, set){ const seen = new Set(); for (const x of list){ const base = key(x); let k = base, i = 2; while (seen.has(k)) k = `${base} (${i++})`; if (k !== base) set(x, k); seen.add(k); } return list; }
+
 function sanitize(raw){
-  const out = defaults();
-  if (!raw) return out;
-  for (const p of PARAMS){ const v = Number(raw[p.key]); if (Number.isFinite(v)) out[p.key] = Math.min(p.max, Math.max(p.min, v)); }
+  raw = isObj(raw) ? raw : {};
+  const D = DEFAULT_LISTS, out = { version:2, plant:{}, times:{}, buckets:{}, sim:{} };
+  for (const f of FIELDS){ let v = num(getPath(raw, f.path), f.min, f.max, f.def); if (f.int) v = Math.round(v); setPath(out, f.path, v); }
+  if (out.sim.breakdownDurMax < out.sim.breakdownDurMin) out.sim.breakdownDurMax = out.sim.breakdownDurMin;
+  const list = (v, d) => (Array.isArray(v) ? v : clone(d)).filter(isObj);
+
+  out.molds = list(raw.molds, D.molds).slice(0, 12).map((m, i) => ({ name:str(m.name, 12, 'M' + (i + 1)), coldStart:num(m.coldStart, 0, 600, 25), baseTph:num(m.baseTph, 1, 2000, 150) }));
+  if (!out.molds.length) out.molds = clone(D.molds);
+  uniq(out.molds, m => m.name, (m, k) => { m.name = k; });
+  out.grades = list(raw.grades, D.grades).slice(0, 40).map((g, i) => ({ code:str(g.code, 16, 'G' + (i + 1)), group:str(g.group, 16, 'Default'), lfMin:num(g.lfMin, 1, 600, 35) }));
+  if (!out.grades.length) out.grades = clone(D.grades);
+  uniq(out.grades, g => g.code, (g, k) => { g.code = k; });
+  out.lengths = [...new Set((Array.isArray(raw.lengths) ? raw.lengths : D.lengths).map(v => num(v, .5, 50, NaN)).filter(Number.isFinite).map(v => Math.round(v * 100) / 100))].sort((a, b) => a - b).slice(0, 8);
+  if (!out.lengths.length) out.lengths = D.lengths.slice();
+  const molds = out.molds.map(m => m.name), grades = out.grades.map(g => g.code);
+
+  const rp = isObj(raw.plant) ? raw.plant : {};
+  for (const L of LINE_TYPES){
+    const mk = (x, i) => { const o = { name:str(x.name, 14, `${L.prefix} ${i + 1}`) };
+      if (L.type === 'CC'){ o.molds = [...new Set((Array.isArray(x.molds) ? x.molds : molds).map(String))].filter(m => molds.includes(m)); if (!o.molds.length) o.molds = [molds[0]];
+        o.initialMold = o.molds.includes(String(x.initialMold)) ? String(x.initialMold) : o.molds[0]; }
+      return o; };
+    const lines = list(rp[L.key], D.plant[L.key]).slice(0, L.max).map(mk);
+    while (lines.length < L.min) lines.push(mk({}, lines.length));
+    out.plant[L.key] = lines;
+  }
+  const allLines = LINE_TYPES.flatMap(L => out.plant[L.key]);
+  uniq(allLines, x => x.name, (x, k) => { x.name = k; });
+
+  const rt = raw.tph === undefined ? defaultTph() : (isObj(raw.tph) ? raw.tph : {});
+  out.tph = {};
+  for (const [k, v] of Object.entries(rt)){ const [m, g, l] = k.split('|'); const n = num(v, 1, 2000, NaN);
+    if (molds.includes(m) && grades.includes(g) && out.lengths.includes(Number(l)) && Number.isFinite(n)) out.tph[tphKey(m, g, Number(l))] = n; }
+
+  out.orders = list(raw.orders, D.orders).slice(0, 300).map((o, i) => ({
+    id:str(o.id, 16, `ORD-${101 + i}`),
+    grade: grades.includes(String(o.grade)) ? String(o.grade) : grades[0],
+    mold: molds.includes(String(o.mold)) ? String(o.mold) : molds[0],
+    length: out.lengths.includes(Number(o.length)) ? Number(o.length) : out.lengths[out.lengths.length - 1],
+    heats: Math.round(num(o.heats, 0, 500, 1)),
+    buckets: (o.buckets === '' || o.buckets == null) ? null : Math.round(num(o.buckets, 1, 6, 2)),
+  }));
+  const lineNames = allLines.map(x => x.name), rs = isObj(raw.sim) ? raw.sim : {};
+  out.sim.downtime = list(rs.downtime, D.downtime).slice(0, 60).map(d => ({ line:String(d.line), at:validTime(d.at) || '08:00', dur:Math.round(num(d.dur, 5, 4320, 60)) })).filter(d => lineNames.includes(d.line));
   return out;
 }
+function defaults(){ return sanitize(null); }
+const gradeOf = (cfg, code) => cfg.grades.find(g => g.code === code) || cfg.grades[0];
+const moldOf = (cfg, name) => cfg.molds.find(m => m.name === name) || cfg.molds[0];
+/** casting rate in t/h; an empty cell of the table falls back to the mold's base rate */
+function tphFor(cfg, mold, grade, len){ const v = cfg.tph[tphKey(mold, grade, len)]; return v || moldOf(cfg, mold).baseTph; }
+function castMinutes(cfg, mold, grade, len){ return Math.max(5, Math.round(cfg.plant.ladleTons / tphFor(cfg, mold, grade, len) * 60)); }
+function groupsOf(cfg){ return [...new Set(cfg.grades.map(g => g.group))]; }
+function groupColor(cfg, group){ const i = groupsOf(cfg).indexOf(group); return GROUP_COLORS[(i < 0 ? 0 : i) % GROUP_COLORS.length]; }
+/** problems worth showing to the planner; the configuration still loads */
+function validate(cfg){
+  const w = [];
+  for (const o of cfg.orders){ if (!cfg.plant.cc.some(c => c.molds.includes(o.mold))) w.push(`Order ${o.id}: no caster has mold ${o.mold}, its heats cannot be scheduled.`); }
+  if (!cfg.orders.reduce((a, o) => a + o.heats, 0)) w.push('The order book is empty: there are no heats to schedule.');
+  if (!cfg.plant.scrap.length) w.push('No scrap bucket lines: buckets are not scheduled and the EAFs never wait for scrap.');
+  const used = new Set(cfg.plant.cc.flatMap(c => c.molds));
+  for (const m of cfg.molds) if (!used.has(m.name)) w.push(`Mold ${m.name} is not installed on any caster.`);
+  return w;
+}
+function encodeConfig(cfg){
+  const bytes = new TextEncoder().encode(JSON.stringify(cfg)); let bin = '';
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function decodeConfig(s){
+  try { const bin = atob(String(s).replace(/-/g, '+').replace(/_/g, '/')); const bytes = Uint8Array.from(bin, ch => ch.charCodeAt(0)); return JSON.parse(new TextDecoder().decode(bytes)); }
+  catch (e) { return null; }
+}
+
 function mulberry32(a){ return function(){ a|=0; a=a+0x6D2B79F5|0; let t=Math.imul(a^a>>>15,1|a); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
 const overlaps = (s0,e0,s1,e1) => s0 < e1 - 1e-9 && s1 < e0 - 1e-9;
 const EPS = 1e-6;
-const money = n => (n < 0 ? '-$' : '$') + Math.round(Math.abs(n)).toLocaleString('en-US');
+/** latest start in [lo, hi] for a job of length d that fits between the busy intervals, or null */
+function latestSlot(busy, lo, hi, d){
+  if (hi < lo - EPS) return null;
+  const free = s => busy.every(([bs, be]) => !overlaps(s, s + d, bs, be));
+  const cands = [hi, ...busy.map(([bs]) => bs - d).filter(s => s <= hi + EPS && s >= lo - EPS)].sort((a, b) => b - a);
+  for (const s of cands) if (free(s)) return s;
+  return null;
+}
+/** earliest start at or after lo that fits */
+function earliestSlot(busy, lo, d){
+  const free = s => busy.every(([bs, be]) => !overlaps(s, s + d, bs, be));
+  const cands = [lo, ...busy.map(([, be]) => be).filter(e => e >= lo - EPS)].sort((a, b) => a - b);
+  for (const s of cands) if (free(s)) return s;
+  return lo;
+}
 
 class Model {
-  constructor(overrides, level){
-    this.cfg = sanitize(overrides);
-    this.level = Object.assign({}, LEVELS[0], typeof level === 'number' ? LEVELS[Math.max(0, Math.min(LEVELS.length - 1, level - 1))] : (level || {}));
-    const c = this.cfg, L = this.level;
-    this.rng = mulberry32(c.seed * 131 + L.id);
+  constructor(raw){
+    const c = this.cfg = sanitize(raw);
+    this.rng = mulberry32(c.sim.seed * 131 + 1);
     this.rows = [];
-    for (let i = 1; i <= L.eaf; i++) this.rows.push({ id:'EAF ' + i, type:'EAF', health:100 });
-    for (let i = 1; i <= L.lf; i++) this.rows.push({ id:'LF ' + i, type:'LF' });
-    for (let i = 1; i <= L.cc; i++) this.rows.push({ id:'CC ' + i, type:'CC', health:100, mold:L.molds[(i - 1) % L.molds.length], family:null });
+    for (const l of c.plant.scrap) this.rows.push({ id:l.name, type:'SCR' });
+    for (const l of c.plant.eaf) this.rows.push({ id:l.name, type:'EAF', health:100 });
+    for (const l of c.plant.lf) this.rows.push({ id:l.name, type:'LF' });
+    for (const l of c.plant.cc) this.rows.push({ id:l.name, type:'CC', health:100, mold:l.initialMold, molds:l.molds.slice(), group:null });
     this.now = 0; this.finished = false;
-    this.heats = []; this.queue = []; this.blocks = [];
+    this.heats = []; this.backlog = []; this.blocks = [];
     this.nextHeat = 101; this.nextSeq = 1;
-    this.stats = { revenue:0, costs:0, cast:0, tons:0, breaks:0, forcedRepairs:0, forcedTundish:0, tempLossMin:0, tempLossCost:0, repairs:0, tundishChanges:0, moldChanges:0, startups:0, breakdowns:0 };
+    this.stats = { cast:0, tons:0, coldStarts:0, breaks:0, forcedRepairs:0, forcedTundish:0, repairs:0, tundishChanges:0, moldChanges:0, drains:0, breakdowns:0, buckets:0, eafHoldMin:0, ladleWaitMin:0 };
     this.log = []; this.listeners = [];
-    for (const d of L.downtime){ const r = this.rows.findIndex(x => x.id === d.row); if (r >= 0) this.blocks.push(this.mkBlock('DOWNTIME', r, d.start, d.dur, { movable:false, removable:false })); }
-    this.breakdownTimes = []; // scheduled sudden breakdowns (hidden from the player)
-    for (let i = 0; i < L.breakdowns; i++){ const rowIdx = Math.floor(this.rng() * this.rows.length); const t = 60 + this.rng() * (c.shiftMin - 180); const dur = c.breakdownDurMin + this.rng() * Math.max(0, c.breakdownDurMax - c.breakdownDurMin);
-      this.breakdownTimes.push({ t:Math.round(t), row:rowIdx, dur:Math.round(dur / 5) * 5 }); }
-    this.breakdownTimes.sort((a,b) => a.t - b.t);
-    this.fillQueue();
+    for (const d of c.sim.downtime){ const r = this.rows.findIndex(x => x.id === d.line); if (r < 0) continue;
+      const start = ((timeToMin(d.at) - c.sim.startMin) % 1440 + 1440) % 1440;
+      if (start < c.sim.horizonMin) this.blocks.push(this.mkBlock('DOWNTIME', r, start, d.dur, { movable:false, removable:false })); }
+    this.breakdownTimes = []; // sudden breakdowns, hidden until they happen
+    for (let i = 0; i < c.sim.breakdowns; i++){ const row = Math.floor(this.rng() * this.rows.length), t = 60 + this.rng() * Math.max(0, c.sim.horizonMin - 180);
+      const dur = c.sim.breakdownDurMin + this.rng() * (c.sim.breakdownDurMax - c.sim.breakdownDurMin);
+      this.breakdownTimes.push({ t:Math.round(t), row, dur:Math.max(5, Math.round(dur / 5) * 5) }); }
+    this.breakdownTimes.sort((a, b) => a.t - b.t);
+    for (const o of c.orders) for (let i = 0; i < o.heats; i++) this.backlog.push(this.mkHeat(o));
     this.replan();
   }
-  get score(){ return this.stats.revenue - this.stats.costs; }
-  get scorePerHeat(){ return this.stats.cast ? this.score / this.stats.cast : 0; }
+  get queue(){ return this.backlog.slice(0, this.cfg.sim.queueSize); }
 
   // ---------- events ----------
   on(fn){ this.listeners.push(fn); }
-  emit(text, cls, data){ const e = Object.assign({ t:this.now, text, cls:cls||'' }, data||{}); this.log.unshift(e); if (this.log.length > 80) this.log.pop(); for (const fn of this.listeners) fn(e); return e; }
-  clock(m){ const a = this.cfg.shiftStartMin + Math.floor(m); return String(Math.floor(a/60)%24).padStart(2,'0') + ':' + String(((a%60)+60)%60).padStart(2,'0'); }
-  snap(m){ return Math.round(m / this.cfg.snap) * this.cfg.snap; }
-  charge(what, amount, cls){ this.stats.costs += amount; this.emit(`${what} · ${money(amount)}`, cls || 'warn', { kind:'cost', amount }); }
+  emit(text, cls, data){ const e = Object.assign({ t:this.now, text, cls:cls||'' }, data||{}); this.log.unshift(e); if (this.log.length > 120) this.log.pop(); for (const fn of this.listeners) fn(e); return e; }
+  clock(m){ return minToTime(this.cfg.sim.startMin + Math.floor(m)); }
+  day(m){ return Math.floor((this.cfg.sim.startMin + m) / 1440) + 1; }
+  snap(m){ return Math.round(m / this.cfg.sim.snap) * this.cfg.sim.snap; }
 
   // ---------- factories ----------
-  fillQueue(){ while (this.queue.length < this.level.queueSize) this.queue.push(this.mkHeat()); }
-  ccDurFor(size, family){ const base = this.cfg['ccDur' + size] || this.cfg.ccDur130; return Math.round(base * (family === 'sbq' ? 1 + this.cfg.sbqCastFactorPct / 100 : 1)); }
-  mkHeat(){
-    const c = this.cfg, L = this.level;
-    const size = L.sizes[Math.floor(this.rng() * L.sizes.length)], family = L.families[Math.floor(this.rng() * L.families.length)];
-    const h = { id:this.nextHeat, name:'H' + this.nextHeat, tons:c.tons, size, family, grade: family === 'sbq' ? ['SAE 1045', '42CrMo4', 'SAE 4140'][this.nextHeat % 3] : ['B500', 'A615 Gr60', 'SAE 1008'][this.nextHeat % 3], placed:false, done:false, stages:{} };
+  eafDurFor(buckets){ const c = this.cfg; return Math.max(5, c.times.eafTapToTap + (buckets - c.buckets.defaultPerHeat) * c.buckets.eafPerExtraBucket); }
+  mkHeat(o){
+    const c = this.cfg, g = gradeOf(c, o.grade), buckets = o.buckets || c.buckets.defaultPerHeat;
+    const h = { id:this.nextHeat, name:'H' + this.nextHeat, order:o.id, grade:g.code, group:g.group, mold:o.mold, length:o.length, tons:c.plant.ladleTons, buckets, placed:false, done:false, stages:{} };
     this.nextHeat++;
-    const nom = { EAF:c.durEAF, LF: family === 'sbq' ? c.durLFSBQ : c.durLFRebar, CC:this.ccDurFor(size, family) };
-    for (const t of ORDER) h.stages[t] = { type:t, heat:h, row:-1, start:null, dur:nom[t], userDur:nom[t], nomDur:nom[t], minDur:nom[t], state:'queued', flags:[], seq:this.nextSeq++, size, family };
+    const nom = { EAF:this.eafDurFor(buckets), LF:g.lfMin, CC:castMinutes(c, o.mold, g.code, o.length) };
+    for (const t of ORDER) h.stages[t] = { type:t, heat:h, row:-1, start:null, dur:nom[t], userDur:nom[t], nomDur:nom[t], minDur:nom[t], state:'queued', flags:[], seq:this.nextSeq++, mold:o.mold, group:g.group };
     return h;
   }
   mkBlock(kind, row, start, dur, extra){
     const self = this;
-    const b = Object.assign({ id:this.nextSeq, seq:this.nextSeq, isBlock:true, kind, type:kind, row, start, dur, heat:null, flags:[], applied:false, charged:false,
-      movable:true, removable:true, forced:false, derived:false, late:false }, extra||{});
+    const b = Object.assign({ id:this.nextSeq, seq:this.nextSeq, isBlock:true, kind, type:kind, row, start, dur, heat:null, flags:[], applied:false, counted:false,
+      started:false, movable:true, removable:true, forced:false, derived:false, late:false }, extra||{});
     this.nextSeq++;
-    Object.defineProperty(b, 'state', { get(){ return b.start + b.dur <= self.now + EPS ? 'done' : b.start <= self.now + EPS ? 'running' : 'planned'; } });
+    // a block runs only once tick() has started it, which waits until its line is free
+    Object.defineProperty(b, 'state', { get(){ return !b.started ? 'planned' : b.start + b.dur <= self.now + EPS ? 'done' : 'running'; } });
     Object.defineProperty(b, 'actualEnd', { get(){ return b.start + b.dur; } });
     return b;
   }
@@ -143,13 +266,15 @@ class Model {
     switch (b.kind){
       case 'TD': return (b.forced ? 'FORCED TUNDISH ' : 'TUNDISH ') + d;
       case 'REPAIR': return (b.forced ? 'FORCED REPAIR ' : 'REFRACTORY ') + d;
-      case 'MOLD': return `MOLD → ${b.size} ` + d;
-      case 'STARTUP': return 'START-UP ' + d;
+      case 'MOLD': return `MOLD → ${b.mold} ` + d;
+      case 'DRAIN': return 'DRAIN ' + d;
+      case 'BUCKET': return `${b.heat.name} B${b.k + 1}`;
       case 'BREAKDOWN': return 'BREAKDOWN ' + d;
       case 'DOWNTIME': return 'MAINTENANCE ' + d;
     }
     return b.kind;
   }
+  toolDur(kind){ return this.cfg.times[TOOLS[kind].durKey]; }
 
   // ---------- queries ----------
   stEnd(st){
@@ -158,6 +283,7 @@ class Model {
     return st.start + st.dur;
   }
   rowsOfType(type){ return this.rows.map((r,i) => r.type===type ? i : -1).filter(i => i >= 0); }
+  ccAllows(r, mold){ const row = this.rows[r]; return !!row && row.type === 'CC' && row.molds.includes(mold); }
   rowPieces(r, exclude){
     const out = [];
     for (const h of this.heats){ if (!h.placed || h === exclude) continue;
@@ -165,29 +291,34 @@ class Model {
     for (const b of this.blocks) if (b.row === r && b !== exclude) out.push(b);
     return out.sort((a,b) => a.start - b.start || a.seq - b.seq);
   }
+  rowIdle(r, except){ return !this.rowPieces(r).some(p => p !== except && p.state === 'running'); }
   rowFree(r, start, end, exclude){ return this.rowPieces(r, exclude).every(p => (p.derived && p.state === 'planned') || !overlaps(start, end, p.start, this.stEnd(p))); }
   pickRow(type, start, dur, exclude, heat){
-    const rows = this.rowsOfType(type);
-    if (type === 'CC' && heat){ // prefer a caster already set up for this billet size
-      const same = rows.filter(r => this.rowMoldAtEnd(r) === heat.size);
+    let rows = this.rowsOfType(type);
+    if (type === 'CC' && heat){ rows = rows.filter(r => this.ccAllows(r, heat.mold)); if (!rows.length) return this.rowsOfType('CC')[0];
+      const same = rows.filter(r => this.rowMoldAtEnd(r) === heat.mold);
       for (const r of same) if (this.rowFree(r, start, start + dur, exclude)) return r; }
     for (const r of rows) if (this.rowFree(r, start, start + dur, exclude)) return r;
     return rows[0];
   }
-  rowMoldAtEnd(r){ let m = this.rows[r].mold; for (const p of this.rowPieces(r)){ if (p.isBlock && p.kind === 'MOLD') m = p.size; else if (!p.isBlock) m = p.size; } return m; }
-  plannedBlock(kind, row){ return this.blocks.find(b => b.kind === kind && !b.forced && !b.derived && b.state === 'planned' && (row == null || b.row === row)); }
+  rowMoldAtEnd(r){ let m = this.rows[r].mold; for (const p of this.rowPieces(r)){ if (p.isBlock && p.kind === 'MOLD') m = p.mold; else if (!p.isBlock) m = p.mold; } return m; }
   pieceAt(row, t){ for (const p of this.rowPieces(row)) if (t >= p.start && t <= this.stEnd(p)) return p; return null; }
-  wearFor(type){ return type === 'EAF' ? this.cfg.refractoryWearPct : this.cfg.tundishWearPct; }
+  wearFor(type){ return 100 / (type === 'EAF' ? this.cfg.times.refractoryLife : this.cfg.times.tundishLife); }
+  bucketsOf(h){ return this.blocks.filter(b => b.kind === 'BUCKET' && b.heat === h); }
 
   // ---------- placing heats ----------
   computeTriple(heat, dropType, dropRow, startAtDrop){
-    const c = this.cfg, d = heat.stages, p = {};
-    if (dropType === 'EAF'){ p.EAF = startAtDrop; p.LF = p.EAF + d.EAF.dur + c.gapEL; p.CC = p.LF + d.LF.minDur + c.gapLC; }
-    else if (dropType === 'LF'){ p.LF = startAtDrop; p.EAF = p.LF - c.gapEL - d.EAF.dur; p.CC = p.LF + d.LF.minDur + c.gapLC; }
-    else { p.CC = startAtDrop; p.LF = p.CC - c.gapLC - d.LF.minDur; p.EAF = p.LF - c.gapEL - d.EAF.dur; }
-    return ORDER.map(t => ({ type:t, dur: t === 'LF' ? d.LF.minDur : d[t].dur, start:p[t], row: t === dropType ? dropRow : this.pickRow(t, p[t], d[t].dur, heat, heat) }));
+    if (!ORDER.includes(dropType)) return null;
+    const t = this.cfg.times, d = heat.stages, p = {};
+    if (dropType === 'EAF'){ p.EAF = startAtDrop; p.LF = p.EAF + d.EAF.dur + t.gapEL; p.CC = p.LF + d.LF.minDur + t.gapLC; }
+    else if (dropType === 'LF'){ p.LF = startAtDrop; p.EAF = p.LF - t.gapEL - d.EAF.dur; p.CC = p.LF + d.LF.minDur + t.gapLC; }
+    else { p.CC = startAtDrop; p.LF = p.CC - t.gapLC - d.LF.minDur; p.EAF = p.LF - t.gapEL - d.EAF.dur; }
+    return ORDER.map(s => ({ type:s, dur: s === 'LF' ? d.LF.minDur : d[s].dur, start:p[s], row: s === dropType ? dropRow : this.pickRow(s, p[s], d[s].dur, heat, heat) }));
   }
-  piecesValid(pieces, exclude){ return pieces.every(p => p.start >= this.now - EPS && this.rowFree(p.row, p.start, p.start + p.dur, exclude)); }
+  piecesValid(pieces, exclude){
+    const heat = exclude && exclude.stages ? exclude : null;
+    return pieces.every(p => p.start >= this.now - EPS && this.rowFree(p.row, p.start, p.start + p.dur, exclude) && (!heat || p.type !== 'CC' || this.ccAllows(p.row, heat.mold)));
+  }
   slideLeft(pieces, exclude){
     let d = Infinity;
     for (const p of pieces){ let wall = this.now;
@@ -199,43 +330,55 @@ class Model {
     const d = this.slideLeft(pieces, heat);
     for (const p of pieces){ const st = heat.stages[p.type]; st.row = p.row; st.start = p.start - d; st.dur = p.dur; st.userDur = p.dur; st.state = 'planned'; }
     heat.placed = true;
-    const qi = this.queue.indexOf(heat); if (qi >= 0) this.queue.splice(qi, 1);
+    const qi = this.backlog.indexOf(heat); if (qi >= 0) this.backlog.splice(qi, 1);
     if (!this.heats.includes(heat)) this.heats.push(heat);
-    this.fillQueue();
-    this.emit(`${heat.name} scheduled · ${this.rows[heat.stages.CC.row].id} at ${this.clock(heat.stages.CC.start)} · slid ${Math.round(d)} min`, '', { kind:'place', heat:heat.name, slid:d });
+    this.emit(`${heat.name} (${heat.order}) scheduled · ${this.rows[heat.stages.CC.row].id} at ${this.clock(heat.stages.CC.start)}`, '', { kind:'place', heat:heat.name, slid:d });
     this.replan();
     return d;
   }
   unplaceHeat(heat){
     if (!heat.placed || ORDER.some(t => heat.stages[t].state !== 'planned')) return false;
     heat.placed = false;
-    for (const t of ORDER){ const st = heat.stages[t]; st.state = 'queued'; st.start = null; st.row = -1; st.dur = st.nomDur; st.userDur = st.nomDur; }
+    for (const t of ORDER){ const st = heat.stages[t]; st.state = 'queued'; st.start = null; st.row = -1; st.dur = st.nomDur; st.userDur = st.nomDur; st.flags = []; st.startup = false; }
     this.heats.splice(this.heats.indexOf(heat), 1);
-    this.queue.unshift(heat); if (this.queue.length > this.level.queueSize) this.queue.pop();
+    let i = this.backlog.findIndex(h => h.id > heat.id); if (i < 0) i = this.backlog.length;
+    this.backlog.splice(i, 0, heat);
     this.emit(`${heat.name} back in the queue`, '', { kind:'unplace', heat:heat.name });
     this.replan();
     return true;
   }
-  /** drops the given (or first) queued heat as far left as possible, preferring a caster with a matching mold */
+  /** changes the number of scrap buckets of a heat whose EAF has not started; the EAF time follows */
+  setBuckets(heat, n){
+    const E = heat.stages.EAF; n = Math.max(1, Math.min(6, Math.round(n)));
+    if (n === heat.buckets || (E.state !== 'queued' && E.state !== 'planned')) return false;
+    const delta = this.eafDurFor(n) - this.eafDurFor(heat.buckets);
+    heat.buckets = n; E.nomDur += delta; E.minDur += delta; E.userDur = Math.max(E.nomDur, E.userDur + delta); E.dur = E.userDur;
+    this.emit(`${heat.name} · ${n} bucket${n === 1 ? '' : 's'} · EAF ${E.nomDur} min`, '', { kind:'buckets' });
+    if (heat.placed) this.replan();
+    return true;
+  }
+  /** drops the given (or first) queued heat as early as possible, preferring a caster with the same mold */
   autoPlaceNext(heat){
-    heat = heat || this.queue[0]; if (!heat) return null;
-    const ccRows = this.rowsOfType('CC');
-    const pref = ccRows.filter(r => this.rowMoldAtEnd(r) === heat.size).concat(ccRows.filter(r => this.rowMoldAtEnd(r) !== heat.size));
+    heat = heat || this.backlog[0]; if (!heat) return null;
+    const ccRows = this.rowsOfType('CC').filter(r => this.ccAllows(r, heat.mold));
+    if (!ccRows.length){ this.emit(`${heat.name}: no caster has mold ${heat.mold}`, 'bad'); return null; }
+    const pref = ccRows.filter(r => this.rowMoldAtEnd(r) === heat.mold).concat(ccRows.filter(r => this.rowMoldAtEnd(r) !== heat.mold));
     let best = null;
     for (const r of pref){
-      for (let t = this.snap(this.now); t < this.now + this.cfg.windowMin * 3; t += this.cfg.snap){
+      for (let t = this.snap(this.now); t < this.now + this.cfg.sim.windowMin * 3; t += this.cfg.sim.snap){
         const p = this.computeTriple(heat, 'CC', r, t); if (!this.piecesValid(p, heat)) continue;
         const start = p[2].start - this.slideLeft(p, heat);
         if (!best || start < best.start - EPS) best = { p, start }; break; }
-      if (best && this.rowMoldAtEnd(r) === heat.size) break;
+      if (best && this.rowMoldAtEnd(r) === heat.mold) break;
     }
     return best ? this.placeHeat(heat, best.p) : null;
   }
 
-  // ---------- player-placed blocks: tundish change and refractory repair ----------
+  // ---------- planner blocks: repair, tundish change, voluntary drain ----------
   placeTool(kind, row, start){
-    const dur = kind === 'TD' ? this.cfg.tdDur : this.cfg.repairDur;
-    if (this.rows[row].type !== (kind === 'TD' ? 'CC' : 'EAF') || start < this.now - EPS) return null;
+    const tool = TOOLS[kind]; if (!tool) return null;
+    const dur = this.toolDur(kind);
+    if (this.rows[row].type !== tool.rowType || start < this.now - EPS) return null;
     const piece = [{ row, start, dur }];
     let b;
     if (this.piecesValid(piece)){ const d = this.slideLeft(piece); b = this.mkBlock(kind, row, start - d, dur); b.slid = d; this.blocks.push(b); }
@@ -245,60 +388,64 @@ class Model {
       b = this.mkBlock(kind, row, at.start, dur); b.slid = 0;
       for (const p of this.rowPieces(row)) if (p.state === 'planned' && p.start >= at.start - EPS && !(p.isBlock && !p.movable && !p.derived)) p.start += dur;
       this.blocks.push(b); }
-    this.emit(`${kind === 'TD' ? 'Tundish change' : 'Refractory repair'} scheduled on ${this.rows[row].id} at ${this.clock(b.start)}`, '', { kind:'placeTool', tool:kind, slid:b.slid });
+    this.emit(`${tool.label} planned on ${this.rows[row].id} at ${this.clock(b.start)}`, '', { kind:'placeTool', tool:kind, slid:b.slid });
     this.replan();
     return b;
   }
-  /** sticks a tool block right after the last piece of the given row */
+  /** true when a planner block dropped at `start` would be inserted into the plan (pushing the rest of the row) */
+  canInsertTool(row, start){ return start >= this.now - EPS && this.rowPieces(row).some(p => p.state === 'planned' && !(p.isBlock && !p.movable && !p.derived) && this.stEnd(p) > start); }
+  /** puts a planner block right after the last piece of the row */
   autoPlaceTool(kind, row){
-    if (row == null) row = this.rowsOfType(kind === 'TD' ? 'CC' : 'EAF')[0];
-    const dur = kind === 'TD' ? this.cfg.tdDur : this.cfg.repairDur;
+    const tool = TOOLS[kind]; if (!tool) return null;
+    if (row == null) row = this.rowsOfType(tool.rowType)[0];
+    const dur = this.toolDur(kind);
     const last = this.rowPieces(row).reduce((m,p) => Math.max(m, this.stEnd(p)), this.now);
-    for (let t = this.snap(last); t < this.now + this.cfg.windowMin * 3; t += this.cfg.snap) if (this.piecesValid([{ row, start:t, dur }])) return this.placeTool(kind, row, t);
+    for (let t = this.snap(last); t < this.now + this.cfg.sim.windowMin * 3; t += this.cfg.sim.snap) if (this.piecesValid([{ row, start:t, dur }])) return this.placeTool(kind, row, t);
     return null;
   }
-  removeBlock(b){ if (!b.removable || b.state !== 'planned') return false; this.blocks.splice(this.blocks.indexOf(b), 1); this.emit(`${b.kind === 'TD' ? 'Tundish change' : 'Refractory repair'} removed`, '', { kind:'removeTool' }); this.replan(); return true; }
+  toolName(b){ return TOOLS[b.kind] ? TOOLS[b.kind].label : b.kind; }
+  removeBlock(b){ if (!b.removable || b.state !== 'planned') return false; this.blocks.splice(this.blocks.indexOf(b), 1); this.emit(`${this.toolName(b)} removed`, '', { kind:'removeTool' }); this.replan(); return true; }
   blockMoveValid(b, delta, row){ const s = b.start + delta; const r = row == null ? b.row : row; return b.movable && b.state === 'planned' && this.rows[r].type === this.rows[b.row].type && s >= this.now - EPS && this.rowFree(r, s, s + b.dur, b); }
-  moveBlock(b, delta, row){ if (!this.blockMoveValid(b, delta, row)) return false; b.start += delta; if (row != null) b.row = row; this.emit(`${b.kind === 'TD' ? 'Tundish change' : 'Refractory repair'} moved to ${this.rows[b.row].id} ${this.clock(b.start)}`, '', { kind:'moveBlock' }); this.replan(); return true; }
+  moveBlock(b, delta, row){ if (!this.blockMoveValid(b, delta, row)) return false; b.start += delta; if (row != null) b.row = row; this.emit(`${this.toolName(b)} moved to ${this.rows[b.row].id} ${this.clock(b.start)}`, '', { kind:'moveBlock' }); this.replan(); return true; }
 
   // ---------- moving and stretching ----------
   /** handle: 'EAF' moves the EAF, 'CC' moves the caster piece, 'LF' moves the whole heat. The LF is derived. rowTo: optional new row for the handle's stage. */
   previewMove(heat, handle, delta, rowTo){
-    const E = heat.stages.EAF, L = heat.stages.LF, C = heat.stages.CC, c = this.cfg;
+    const E = heat.stages.EAF, L = heat.stages.LF, C = heat.stages.CC, t = this.cfg.times;
     if (C.state !== 'planned') return null;
     const eMov = E.state === 'planned' && (handle === 'EAF' || handle === 'LF');
     if (handle === 'EAF' && !eMov) return null;
     const cMov = handle === 'CC' || handle === 'LF';
     const eRow = (handle === 'EAF' && rowTo != null && this.rows[rowTo].type === 'EAF') ? rowTo : E.row;
-    const cRow = (handle === 'CC' && rowTo != null && this.rows[rowTo].type === 'CC') ? rowTo : C.row;
+    const cRow = (handle === 'CC' && rowTo != null && this.ccAllows(rowTo, heat.mold)) ? rowTo : C.row;
     const lRow = (handle === 'LF' && rowTo != null && this.rows[rowTo].type === 'LF' && L.state === 'planned') ? rowTo : L.row;
     const eS = eMov ? E.start + delta : E.start, eDur = E.userDur;
     const cS = cMov ? C.start + delta : C.start, cDur = C.dur;
     const eEnd = E.state === 'planned' ? eS + eDur : this.stEnd(E);
-    const lS = L.state === 'planned' ? eEnd + c.gapEL : L.start;
-    const lDur = Math.min(cS - c.gapLC - lS, L.minDur + c.lfMaxHold);
+    const lS = L.state === 'planned' ? eEnd + t.gapEL : L.start;
+    const lDur = Math.min(cS - t.gapLC - lS, L.minDur + t.lfMaxHold);
     return { eS, eDur, eRow, lS, lDur, lRow, cS, cDur, cRow, eChanged: eMov || eRow !== E.row, cChanged: cMov || cRow !== C.row, lChanged: lRow !== L.row };
   }
   /** stretch the EAF (no limit) or the caster piece (up to ccStretchPct). If the EAF grows and the LF has no slack, the caster piece is pushed. */
   previewResize(heat, type, newDur){
-    const E = heat.stages.EAF, L = heat.stages.LF, C = heat.stages.CC, c = this.cfg;
+    const E = heat.stages.EAF, L = heat.stages.LF, C = heat.stages.CC, t = this.cfg.times;
     const st = heat.stages[type];
     if (type === 'LF' || st.state === 'done' || st.state === 'queued') return null;
     const sp = type === 'CC' ? this.startupPart(st) : 0;
     newDur = Math.max(st.nomDur + sp, newDur);
-    if (type === 'CC') newDur = Math.min(newDur, Math.round(st.nomDur * (1 + c.ccStretchPct / 100)) + sp);
-    if (st.state === 'running' && st.start + newDur <= this.now) newDur = this.now - st.start + c.snap;
+    if (type === 'CC') newDur = Math.min(newDur, Math.round(st.nomDur * (1 + t.ccStretchPct / 100)) + sp);
+    if (st.state === 'running' && st.start + newDur <= this.now) newDur = this.now - st.start + this.cfg.sim.snap;
     if (type === 'CC') return { eS:E.start, eDur:E.userDur, eRow:E.row, lS:L.start, lDur:L.dur, lRow:L.row, cS:C.start, cDur:newDur, cRow:C.row, eChanged:false, cChanged:true, lChanged:false };
-    const eEnd = E.start + newDur, lS = L.state === 'planned' ? eEnd + c.gapEL : L.start;
-    let cS = C.start, lDur = Math.min(cS - c.gapLC - lS, L.minDur + c.lfMaxHold);
-    if (lDur < L.minDur && C.state === 'planned'){ cS = lS + L.minDur + c.gapLC; lDur = L.minDur; }
+    const eEnd = E.start + newDur, lS = L.state === 'planned' ? eEnd + t.gapEL : L.start;
+    let cS = C.start, lDur = Math.min(cS - t.gapLC - lS, L.minDur + t.lfMaxHold);
+    if (lDur < L.minDur && C.state === 'planned'){ cS = lS + L.minDur + t.gapLC; lDur = L.minDur; }
     return { eS:E.start, eDur:newDur, eRow:E.row, lS, lDur, lRow:L.row, cS, cDur:C.dur, cRow:C.row, eChanged:true, cChanged: cS !== C.start, lChanged:false };
   }
   previewValid(heat, pv){
     if (!pv) return false;
     const E = heat.stages.EAF, L = heat.stages.LF, C = heat.stages.CC;
     if (pv.eChanged){ if (E.state === 'planned' && pv.eS < this.now - EPS) return false; if (!this.rowFree(pv.eRow, pv.eS, pv.eS + pv.eDur, heat)) return false; }
-    if (pv.cChanged){ if (C.state === 'planned' && pv.cS < this.now - EPS) return false; if (!this.rowFree(pv.cRow, pv.cS, pv.cS + pv.cDur, heat)) return false; }
+    if (pv.cChanged){ if (C.state === 'planned' && pv.cS < this.now - EPS) return false; if (!this.ccAllows(pv.cRow, heat.mold)) return false; if (!this.rowFree(pv.cRow, pv.cS, pv.cS + pv.cDur, heat)) return false; }
     if (pv.lDur < L.minDur - EPS) return false;
     if (L.state === 'planned' && !this.rowFree(pv.lRow, pv.lS, pv.lS + pv.lDur, heat)) return false;
     return true;
@@ -327,59 +474,88 @@ class Model {
   }
 
   // ---------- planning: derived blocks + constraints ----------
-  replan(){ this.deriveCasterBlocks(); this.resolveConstraints(); this.deriveCasterBlocks(); this.resolveConstraints(); this.markLate(); }
-  /** mold changes, family tundish changes and start-ups follow from the caster sequence; planned ones are rebuilt every time */
+  replan(){
+    for (let i = 0; i < 2; i++){ this.deriveBuckets(); this.deriveCasterBlocks(); this.resolveConstraints(); }
+    this.deriveBuckets(); this.markLate();
+  }
+  /** scrap buckets: bucket k of a heat must be ready at EAF start + k × rechargeEvery. Planned buckets are rebuilt
+      every time, latest due first, each as late as possible within maxLeadMin of its due time (just in time). */
+  deriveBuckets(){
+    const B = this.cfg.buckets, scr = this.rowsOfType('SCR');
+    this.blocks = this.blocks.filter(b => !(b.kind === 'BUCKET' && b.state === 'planned'));
+    if (!scr.length) return;
+    const busy = new Map(scr.map(r => [r, this.rowPieces(r).filter(p => !(p.derived && p.state === 'planned')).map(p => [p.start, this.stEnd(p)])]));
+    const jobs = [];
+    for (const h of this.heats){ if (!h.placed) continue; const E = h.stages.EAF; if (E.state === 'done') continue;
+      const have = new Set(this.bucketsOf(h).map(b => b.k));
+      for (let k = 0; k < h.buckets; k++) if (!have.has(k)) jobs.push({ h, k, due:E.start + k * B.rechargeEvery }); }
+    jobs.sort((a, b) => b.due - a.due || b.h.id - a.h.id || b.k - a.k);
+    const d = B.prepMin;
+    for (const j of jobs){
+      const lo = Math.max(this.now, j.due - B.maxLeadMin - d), hi = j.due - d;
+      let best = null;
+      for (const r of scr){ const s = latestSlot(busy.get(r), lo, hi, d); if (s != null && (!best || s > best.s + EPS)) best = { r, s }; }
+      if (!best) for (const r of scr){ const s = earliestSlot(busy.get(r), Math.max(this.now, lo), d); if (!best || s < best.s - EPS) best = { r, s }; }
+      const b = this.mkBlock('BUCKET', best.r, best.s, d, { derived:true, movable:false, removable:false, heat:j.h, k:j.k, due:j.due });
+      b.late = best.s + d > j.due + EPS;
+      busy.get(best.r).push([best.s, best.s + d]);
+      this.blocks.push(b);
+    }
+  }
+  /** mold changes, flying tundish changes for a grade-group switch and cold starts follow from the caster sequence */
   deriveCasterBlocks(){
-    const c = this.cfg;
-    const old = this.blocks.filter(b => b.derived && b.state === 'planned');
-    this.blocks = this.blocks.filter(b => !(b.derived && b.state === 'planned'));
+    const t = this.cfg.times;
+    const old = this.blocks.filter(b => b.derived && b.kind !== 'BUCKET' && b.state === 'planned');
+    this.blocks = this.blocks.filter(b => !(b.derived && b.kind !== 'BUCKET' && b.state === 'planned'));
     for (const r of this.rowsOfType('CC')){
       const row = this.rows[r];
-      let mold = row.mold, family = row.family, prevEnd = null, broken = false, prevCC = null, fresh = !!row.fresh;
+      let mold = row.mold, group = row.group, prevEnd = null, prevCC = null, stopped = 'first';
       for (const p of this.rowPieces(r)){
         if (p.isBlock){
-          if (p.kind === 'MOLD'){ mold = p.size; broken = false; family = null; fresh = true; }
-          else if (p.kind === 'TD'){ family = null; if (p.forced) broken = true; fresh = false; }
-          else if (p.kind === 'BREAKDOWN' || p.kind === 'DOWNTIME'){ broken = true; fresh = false; }
+          if (p.kind === 'MOLD'){ mold = p.mold; stopped = 'mold'; group = null; }
+          else if (p.kind === 'DRAIN'){ stopped = 'drain'; group = null; }
+          else if (p.kind === 'TD'){ group = null; if (p.forced) stopped = 'stop'; }
+          else if (p.kind === 'BREAKDOWN' || p.kind === 'DOWNTIME'){ if (!stopped) stopped = 'stop'; }
           prevEnd = this.stEnd(p); prevCC = null; continue; }
-        if (p.state !== 'planned'){ mold = p.size; family = p.family; prevEnd = this.stEnd(p); prevCC = p; broken = false; fresh = false; continue; }
-        let need = null, startup = false;
-        if (p.size !== mold) need = { kind:'MOLD', dur:c.moldChangeDur, size:p.size };
-        else if (family && p.family !== family) need = { kind:'TD', dur:c.tdDur };
-        else if (prevEnd != null && !fresh){
-          let gap = p.start - prevEnd;
-          if (gap > c.seqGapTol && prevCC && !broken){ gap = this.slowChainToClose(r, prevCC, gap); prevEnd = p.start - gap; }
-          startup = gap > c.seqGapTol || broken;
-        } else if (broken) startup = true;
+        if (p.state !== 'planned'){ mold = p.mold; group = p.group; prevEnd = this.stEnd(p); prevCC = p; stopped = null; continue; }
+        let need = null;
+        if (p.mold !== mold) need = { kind:'MOLD', dur:t.moldChangeDur, mold:p.mold };
+        else if (!stopped && group && p.group !== group) need = { kind:'TD', dur:t.tdDur };
         if (need){
           const key = `${need.kind}:${r}:${p.heat.name}`;
           let b = old.find(o => o.key === key);
           const start = Math.max(prevEnd == null ? this.now : prevEnd, this.now, p.start - need.dur);
-          if (!b) b = this.mkBlock(need.kind, r, start, need.dur, { derived:true, movable:false, removable:false, key, size:need.size });
+          if (!b) b = this.mkBlock(need.kind, r, start, need.dur, { derived:true, movable:false, removable:false, key, mold:need.mold });
           else { b.start = start; b.dur = need.dur; b.row = r; }
           this.blocks.push(b);
           if (p.start < b.start + b.dur) p.start = b.start + b.dur;
-          prevEnd = b.start + b.dur; broken = false;
-          if (need.kind === 'MOLD') mold = need.size; if (need.kind === 'TD') family = null; }
-        this.setStartup(p, startup);
-        mold = p.size; family = p.family; prevEnd = p.start + p.dur; prevCC = p; fresh = !!(need && need.kind === 'MOLD');
+          if (need.kind === 'MOLD'){ mold = need.mold; stopped = 'mold'; }
+          group = null; prevEnd = b.start + b.dur; prevCC = null; }
+        let cause = stopped;
+        if (!cause && prevEnd != null){
+          let gap = p.start - prevEnd;
+          if (gap > t.seqGapTol && prevCC) gap = this.slowChainToClose(r, prevCC, gap);
+          if (gap > t.seqGapTol) cause = 'gap'; }
+        this.setStartup(p, cause);
+        mold = p.mold; group = p.group; prevEnd = p.start + p.dur; prevCC = p; stopped = null;
       }
     }
   }
-  startupPart(p){ return p.startup ? this.cfg.startupDur : 0; }
+  coldStartFor(mold){ return moldOf(this.cfg, mold).coldStart; }
+  startupPart(p){ return p.startup ? this.coldStartFor(p.mold) : 0; }
   castDur(p){ return p.dur - this.startupPart(p); }
-  setStartup(p, on){ if (!!p.startup === !!on) return; p.startup = !!on; p.dur = p.userDur + this.startupPart(p); }
+  setStartup(p, cause){ p.coldCause = cause || null; if (!!p.startup === !!cause) return; p.startup = !!cause; p.dur = p.userDur + this.startupPart(p); }
   /** slows down the back-to-back chain of caster heats ending at `last` (up to ccStretchPct each) to absorb `gap`; returns the gap left */
   slowChainToClose(r, last, gap){
-    const c = this.cfg, ps = this.rowPieces(r), chain = [];
+    const t = this.cfg.times, ps = this.rowPieces(r), chain = [];
     for (let i = ps.indexOf(last); i >= 0; i--){ const q = ps[i];
       if (q.isBlock || q.state === 'done') break;
-      if (chain.length && ps[i + 1].start - this.stEnd(q) > c.seqGapTol) break;
+      if (chain.length && ps[i + 1].start - this.stEnd(q) > t.seqGapTol) break;
       chain.unshift(q); }
     let shift = 0;
     for (const q of chain){
       q.start += shift;
-      const maxDur = Math.round(q.nomDur * (1 + c.ccStretchPct / 100)), room = Math.max(0, maxDur - this.castDur(q));
+      const maxDur = Math.round(q.nomDur * (1 + t.ccStretchPct / 100)), room = Math.max(0, maxDur - this.castDur(q));
       const add = Math.min(room, gap - shift);
       if (add > 0){ q.dur += add; q.userDur += add; shift += add; if (!q.flags.includes('slowed')) q.flags.push('slowed'); }
       if (q.state === 'running') q.actualEnd = Math.max(q.actualEnd, q.start + q.dur);
@@ -387,32 +563,42 @@ class Model {
     return gap - shift;
   }
   resolveConstraints(){
-    const c = this.cfg;
+    const t = this.cfg.times, rec = this.cfg.buckets.rechargeEvery;
+    const sig = () => { let s = 0, i = 1; for (const h of this.heats){ if (!h.placed) continue; for (const k of ORDER){ const st = h.stages[k]; s += (st.start * 7 + st.dur) * (i++ % 97 + 1); } } for (const b of this.blocks) s += (b.start * 7 + b.dur) * (i++ % 97 + 1); return s; };
+    let last = sig();
     for (let it = 0; it < 8; it++){
-      // 1. planned EAF back to its own length; LF starts when the ladle arrives
+      // 1. planned EAF back to its own length and not before its scrap is ready; LF starts when the ladle arrives
       for (const h of this.heats){ if (!h.placed) continue; const E = h.stages.EAF, L = h.stages.LF;
-        if (E.state === 'planned') E.dur = E.userDur;
-        if (L.state === 'planned') L.start = this.stEnd(E) + c.gapEL; }
+        if (E.state === 'planned'){ E.dur = E.userDur;
+          let need = E.start; for (const b of this.bucketsOf(h)) need = Math.max(need, b.start + b.dur - b.k * rec);
+          if (need > E.start + EPS){ E.start = need; if (!E.flags.includes('scrap')) E.flags.push('scrap'); } }
+        if (L.state === 'planned') L.start = this.stEnd(E) + t.gapEL; }
       // 2. nothing overlaps inside a row: planned pieces are pushed right
-      for (let r = 0; r < this.rows.length; r++){
-        for (let pass = 0; pass < 6; pass++){ const ps = this.rowPieces(r); let moved = false;
-          for (let i = 0; i < ps.length; i++){ const p = ps[i]; if (p.state !== 'planned' || (p.isBlock && !p.movable && !p.derived)) continue;
-            for (let j = 0; j < ps.length; j++){ if (i === j) continue; const q = ps[j], qe = this.stEnd(q);
-              const qFixed = q.state !== 'planned' || (q.isBlock && !q.movable && !q.derived);
-              const qFirst = q.start < p.start - EPS || (Math.abs(q.start - p.start) <= EPS && q.seq < p.seq);
-              if (overlaps(p.start, p.start + p.dur, q.start, qe) && (qFixed || qFirst)){ p.start = qe; moved = true; } } }
-          if (!moved) break; } }
-      // 3. if the LF got pushed the EAF holds the steel (temperature loss); LF lasts until the caster is ready; caster waits for the LF
+      this.pushRows();
+      // 3. if the LF got pushed the EAF holds the steel; LF lasts until the caster is ready; caster waits for the LF
       for (const h of this.heats){ if (!h.placed) continue; const E = h.stages.EAF, L = h.stages.LF, C = h.stages.CC;
-        if (L.state === 'planned'){ const hold = L.start - c.gapEL - (E.start + E.dur);
+        if (L.state === 'planned'){ const hold = L.start - t.gapEL - (E.start + E.dur);
           if (hold > EPS){ E.dur += hold; if (E.state === 'running') E.actualEnd = Math.max(E.actualEnd, E.start + E.dur); } }
         if (L.state === 'planned' || L.state === 'running'){
           const minEnd = L.start + (L.state === 'running' ? Math.max(L.minDur, L.actualMin || 0) : L.minDur);
-          const wanted = C.state === 'planned' ? C.start - c.gapLC : minEnd;
-          L.dur = Math.min(Math.max(minEnd, wanted), minEnd + c.lfMaxHold) - L.start;
+          const wanted = C.state === 'planned' ? C.start - t.gapLC : minEnd;
+          L.dur = Math.min(Math.max(minEnd, wanted), minEnd + t.lfMaxHold) - L.start;
           if (L.state === 'running') L.actualEnd = Math.max(L.start + (L.actualMin || L.minDur), L.start + L.dur); }
-        if (C.state === 'planned'){ const min = this.stEnd(L) + c.gapLC; if (C.start < min) C.start = min; } }
+        if (C.state === 'planned'){ const min = this.stEnd(L) + t.gapLC; if (C.start < min) C.start = min; } }
+      // 4. an EAF that now holds steel longer may reach into the next piece of its row
+      this.pushRows();
+      const now = sig(); if (Math.abs(now - last) < 1e-6) break; last = now;
     }
+  }
+  pushRows(){
+    for (let r = 0; r < this.rows.length; r++){
+      for (let pass = 0; pass < 6; pass++){ const ps = this.rowPieces(r); let moved = false;
+        for (let i = 0; i < ps.length; i++){ const p = ps[i]; if (p.state !== 'planned' || (p.isBlock && !p.movable && !p.derived)) continue;
+          for (let j = 0; j < ps.length; j++){ if (i === j) continue; const q = ps[j], qe = this.stEnd(q);
+            const qFixed = q.state !== 'planned' || (q.isBlock && !q.movable && !q.derived);
+            const qFirst = q.start < p.start - EPS || (Math.abs(q.start - p.start) <= EPS && q.seq < p.seq);
+            if (overlaps(p.start, p.start + p.dur, q.start, qe) && (qFixed || qFirst)){ p.start = qe; moved = true; } } }
+        if (!moved) break; } }
   }
   /** marks pieces that will trigger a forced stop: EAF heats beyond refractory health, caster heats beyond tundish health */
   markLate(){
@@ -421,67 +607,67 @@ class Model {
         for (const p of this.rowPieces(r)){
           if (p.isBlock){ if (p.kind === kind && p.state !== 'done') health = 100; continue; }
           if (p.state !== 'planned') continue;
+          if (type === 'CC' && p.startup) health = 100; // a cold start uses a new tundish
           p.late = health < wear - EPS; health = Math.max(0, health - wear); } } };
     scan('EAF', 'REPAIR'); scan('CC', 'TD');
   }
-  /** planned health of a row after everything scheduled on it */
-  rowHealthAtEnd(r){ const row = this.rows[r]; let h = row.health; const kind = row.type === 'EAF' ? 'REPAIR' : 'TD', wear = this.wearFor(row.type);
-    for (const p of this.rowPieces(r)){ if (p.isBlock){ if (p.kind === kind && p.state !== 'done') h = 100; continue; } if (p.state === 'planned') h = Math.max(0, h - wear); } return h; }
 
   // ---------- execution ----------
   startStage(h, st){
-    const c = this.cfg, s = this.stats, row = this.rows[st.row];
+    const t = this.cfg.times, s = this.stats, row = this.rows[st.row];
     if (st.type === 'CC'){
       const prev = this.rowPieces(st.row).filter(p => p !== st && this.stEnd(p) <= st.start + EPS && p.state !== 'planned').sort((a,b) => this.stEnd(b) - this.stEnd(a))[0];
-      const prevOk = prev && (!prev.isBlock || (prev.kind === 'TD' && !prev.forced) || prev.kind === 'STARTUP' || prev.kind === 'MOLD');
-      const fresh = prev && prev.isBlock && prev.kind === 'MOLD';
-      if (prev && !fresh && !st.startup && (!prevOk || st.start - this.stEnd(prev) > c.seqGapTol)) this.setStartup(st, true); // broken at run time (variation, breakdown)
-      if (st.startup){ s.startups++; s.breaks++; st.flags.push('break'); this.charge(`${row.id} start-up before ${h.name} · sequence broken`, c.startupCost, 'bad'); } }
+      const prevOk = prev && (!prev.isBlock || (prev.kind === 'TD' && !prev.forced));
+      if (prev && !st.startup && (!prevOk || st.start - this.stEnd(prev) > t.seqGapTol)) this.setStartup(st, prev.isBlock && prev.kind === 'DRAIN' ? 'drain' : 'gap'); // broken at run time (variation, breakdown)
+      if (st.startup){ s.coldStarts++; row.health = 100;
+        if (st.coldCause === 'gap' || st.coldCause === 'stop'){ s.breaks++; st.flags.push('break'); this.emit(`${row.id} cold start before ${h.name} · sequence broken`, 'bad', { kind:'break' }); }
+        else this.emit(`${row.id} cold start before ${h.name}`, '', { kind:'coldStart' }); } }
     st.state = 'running'; st.actualStart = st.start;
-    const v = this.level.variationPct ? (this.rng() * 2 - 1) * this.level.variationPct / 100 : 0;
+    const vp = this.cfg.sim.variationPct, v = vp ? (this.rng() * 2 - 1) * vp / 100 : 0;
     st.varFactor = 1 + v;
     if (st.type === 'LF'){
       st.actualMin = Math.max(5, Math.round(st.minDur * st.varFactor));
       st.actualEnd = Math.max(st.start + st.actualMin, st.start + st.dur);
-    } else {
-      st.actualEnd = st.start + Math.max(5, Math.round(st.dur * st.varFactor));
-    }
-    if (st.type === 'EAF'){ row.health = Math.max(0, row.health - c.refractoryWearPct); if (row.health < c.refractoryWearPct) this.emit(`${row.id} refractory at ${Math.round(row.health)}% · repair before the next heat`, 'warn', { kind:'refractoryLow' }); }
+    } else st.actualEnd = st.start + Math.max(5, Math.round(st.dur * st.varFactor));
+    if (st.type === 'EAF'){ const wear = this.wearFor('EAF'); row.health = Math.max(0, row.health - wear); if (row.health < wear - EPS) this.emit(`${row.id} refractory at ${Math.round(row.health)}% · repair before the next heat`, 'warn', { kind:'refractoryLow' }); }
     if (st.type === 'CC'){
-      const L = h.stages.LF, wait = L.state === 'done' ? st.start - (L.actualEnd + c.gapLC) : 0;
-      if (wait > EPS){ s.tempLossMin += wait; const cost = Math.round(wait * c.tempLossPerMin); s.tempLossCost += cost; st.flags.push('wait'); this.charge(`${h.name} ladle waited ${Math.round(wait)} min at ${row.id}`, cost); }
-      row.health = Math.max(0, row.health - c.tundishWearPct); row.mold = st.size; row.family = st.family; row.fresh = false;
-      if (row.health < c.tundishWearPct) this.emit(`${row.id} tundish at ${Math.round(row.health)}% · change before the next heat`, 'warn', { kind:'tundishLow' });
+      const L = h.stages.LF, wait = L.state === 'done' ? st.start - (L.actualEnd + t.gapLC) : 0;
+      if (wait > EPS){ s.ladleWaitMin += wait; st.flags.push('wait'); this.emit(`${h.name} ladle waited ${Math.round(wait)} min at ${row.id}`, 'warn', { kind:'wait' }); }
+      const wear = this.wearFor('CC'); row.health = Math.max(0, row.health - wear); row.mold = st.mold; row.group = st.group;
+      if (row.health < wear - EPS) this.emit(`${row.id} tundish at ${Math.round(row.health)}% · change before the next heat`, 'warn', { kind:'tundishLow' });
     }
     return true;
   }
   finishStage(h, st){
-    const c = this.cfg, s = this.stats;
+    const t = this.cfg.times, s = this.stats;
     if (st.type === 'CC'){ // keep casting slowly if the next heat is close: back to back
       const next = this.rowPieces(st.row).find(p => p !== st && p.start >= st.start && !p.isBlock && p.state === 'planned');
-      const maxDur = Math.round(st.nomDur * (1 + c.ccStretchPct / 100)) + this.startupPart(st);
+      const maxDur = Math.round(st.nomDur * (1 + t.ccStretchPct / 100)) + this.startupPart(st);
       if (next && next.start > this.now + EPS && next.start - st.start <= maxDur + EPS){ st.dur = next.start - st.start; st.userDur = st.dur - this.startupPart(st); st.actualEnd = next.start; if (!st.flags.includes('slowed')) st.flags.push('slowed'); return; } }
     st.state = 'done';
-    if (st.type === 'EAF'){ const extra = st.dur - st.nomDur; if (extra > EPS){ s.tempLossMin += extra; const cost = Math.round(extra * c.tempLossPerMin); s.tempLossCost += cost; if (!st.flags.includes('hold')) st.flags.push('hold'); this.charge(`${h.name} held ${Math.round(extra)} min in ${this.rows[st.row].id}`, cost); } }
-    if (st.type === 'CC'){ h.done = true; s.cast++; s.tons += h.tons; s.revenue += c.revenuePerHeat; this.emit(`${h.name} cast on ${this.rows[st.row].id} · ${money(c.revenuePerHeat)}`, 'ok', { kind:'cast' }); }
+    if (st.type === 'EAF'){ const extra = st.dur - st.nomDur; if (extra > EPS){ s.eafHoldMin += extra; if (!st.flags.includes('hold')) st.flags.push('hold'); this.emit(`${h.name} held ${Math.round(extra)} min in ${this.rows[st.row].id}`, 'warn', { kind:'hold' }); } }
+    if (st.type === 'CC'){ h.done = true; s.cast++; s.tons += h.tons; this.emit(`${h.name} cast on ${this.rows[st.row].id} · ${h.grade} ${h.mold} · ${h.tons} t`, 'ok', { kind:'cast' }); }
   }
   blockStarted(b){
-    const c = this.cfg, s = this.stats, row = this.rows[b.row];
-    if (b.charged) return; b.charged = true;
+    const s = this.stats, row = this.rows[b.row];
+    if (b.counted) return; b.counted = true;
     switch (b.kind){
-      case 'TD': s.tundishChanges++; if (b.forced) s.forcedTundish++, s.breaks++; this.charge(`${row.id} ${b.forced ? 'forced ' : ''}tundish change`, b.forced ? c.tundishForcedCost : c.tundishCost, b.forced ? 'bad' : 'warn'); break;
-      case 'REPAIR': s.repairs++; if (b.forced) s.forcedRepairs++; this.charge(`${row.id} ${b.forced ? 'forced ' : ''}refractory repair`, b.forced ? c.repairForcedCost : c.repairCost, b.forced ? 'bad' : 'warn'); break;
-      case 'MOLD': s.moldChanges++; this.charge(`${row.id} mold change to ${b.size} mm`, c.moldChangeCost); break;
+      case 'TD': s.tundishChanges++; if (b.forced) s.forcedTundish++; this.emit(`${row.id} ${b.forced ? 'forced ' : ''}tundish change`, b.forced ? 'bad' : '', { kind:'tundish' }); break;
+      case 'REPAIR': s.repairs++; if (b.forced) s.forcedRepairs++; this.emit(`${row.id} ${b.forced ? 'forced ' : ''}refractory repair`, b.forced ? 'bad' : '', { kind:'repair' }); break;
+      case 'MOLD': s.moldChanges++; this.emit(`${row.id} mold change to ${b.mold}`, '', { kind:'mold' }); break;
+      case 'DRAIN': s.drains++; this.emit(`${row.id} voluntary drain · sequence ends`, '', { kind:'drain' }); break;
       case 'BREAKDOWN': s.breakdowns++; this.emit(`${row.id} BREAKDOWN · out for ${Math.round(b.dur)} min`, 'bad', { kind:'breakdown' }); break;
-      case 'DOWNTIME': this.emit(`${row.id} maintenance window · ${Math.round(b.dur)} min`, '', { kind:'downtime' }); break;
+      case 'DOWNTIME': this.emit(`${row.id} maintenance · ${Math.round(b.dur)} min`, '', { kind:'downtime' }); break;
     }
   }
   blockDone(b){
     const row = this.rows[b.row];
     if (b.applied) return; b.applied = true;
-    if (b.kind === 'TD'){ row.health = 100; row.family = null; this.emit(`${row.id} new tundish · 100%`, 'ok', { kind:'tundishReset' }); }
+    if (b.kind === 'TD'){ row.health = 100; row.group = null; this.emit(`${row.id} new tundish · 100%`, 'ok', { kind:'tundishReset' }); }
     if (b.kind === 'REPAIR'){ row.health = 100; this.emit(`${row.id} refractory repaired · 100%`, 'ok', { kind:'repairDone' }); }
-    if (b.kind === 'MOLD'){ row.mold = b.size; row.fresh = true; }
+    if (b.kind === 'MOLD'){ row.mold = b.mold; row.group = null; }
+    if (b.kind === 'DRAIN') row.group = null;
+    if (b.kind === 'BUCKET') this.stats.buckets++;
   }
   fireBreakdowns(){
     while (this.breakdownTimes.length && this.breakdownTimes[0].t <= this.now){
@@ -489,73 +675,85 @@ class Model {
       const running = this.rowPieces(ev.row).find(p => p.state === 'running');
       const start = running ? this.stEnd(running) : this.now;
       if (this.rowPieces(ev.row).some(p => p.isBlock && (p.kind === 'BREAKDOWN' || p.kind === 'DOWNTIME') && overlaps(start, start + ev.dur, p.start, this.stEnd(p)))) continue;
-      const b = this.mkBlock('BREAKDOWN', ev.row, start, ev.dur, { forced:true, movable:false, removable:false }); this.blocks.push(b);
-      this.emit(`${this.rows[ev.row].id} breaks down${running ? ' after the current heat' : ''} · ${ev.dur} min`, 'bad', { kind:'breakdownScheduled' });
+      this.blocks.push(this.mkBlock('BREAKDOWN', ev.row, start, ev.dur, { forced:true, movable:false, removable:false }));
+      this.emit(`${this.rows[ev.row].id} breaks down${running ? ' after the current job' : ''} · ${ev.dur} min`, 'bad', { kind:'breakdownScheduled' });
       this.replan();
     }
   }
   tick(dm){
     if (this.finished) return;
     const c = this.cfg, s = this.stats;
-    this.now = Math.min(this.now + dm, c.shiftMin);
+    this.now = Math.min(this.now + dm, c.sim.horizonMin);
     this.fireBreakdowns();
+    // 1. finish what has ended, so its line is free
+    for (const h of this.heats){ if (!h.placed) continue; for (const t of ORDER){ const st = h.stages[t]; if (st.state === 'running' && this.now >= st.actualEnd - EPS) this.finishStage(h, st); } }
+    // 2. start blocks whose time has come, when nothing else runs on their line (keeps their planned start)
+    for (const b of this.blocks.slice().sort((a, b2) => a.start - b2.start)) if (!b.started && b.start <= this.now + EPS && this.rowIdle(b.row, b)){
+      for (const p of this.rowPieces(b.row, b)) if (p.state === 'done' && this.stEnd(p) > b.start + EPS) b.start = this.stEnd(p); // the line freed up later than planned
+      if (b.start <= this.now + EPS) b.started = true; }
     this.replan();
-    for (const b of this.blocks){ if (b.state === 'running' && !b.charged) this.blockStarted(b); if (b.state === 'done'){ if (!b.charged) this.blockStarted(b); this.blockDone(b); } }
+    for (const b of this.blocks){ if (b.state === 'running' && !b.counted) this.blockStarted(b); if (b.state === 'done'){ if (!b.counted) this.blockStarted(b); this.blockDone(b); } }
+    // 3. start heat stages; a stage whose line is still busy waits and is pushed by the next replan
     for (const h of this.heats){ if (!h.placed) continue;
       for (const t of ORDER){ const st = h.stages[t];
-        if (st.state === 'planned' && st.start <= this.now + EPS){
+        if (st.state === 'planned' && st.start <= this.now + EPS && this.rowIdle(st.row, st)){
           const row = this.rows[st.row];
-          if (t === 'EAF' && row.health < c.refractoryWearPct - EPS){
-            const b = this.mkBlock('REPAIR', st.row, this.now, c.repairForcedDur, { forced:true, movable:false, removable:false }); this.blocks.push(b);
-            this.emit(`${row.id} REFRACTORY WORN OUT · forced ${c.repairForcedDur} min repair before ${h.name}`, 'bad', { kind:'forcedRepair' });
+          if (t === 'EAF' && row.health < this.wearFor('EAF') - EPS){
+            this.blocks.push(this.mkBlock('REPAIR', st.row, this.now, c.times.repairForcedDur, { forced:true, movable:false, removable:false }));
+            this.emit(`${row.id} REFRACTORY WORN OUT · forced ${c.times.repairForcedDur} min repair before ${h.name}`, 'bad', { kind:'forcedRepair' });
             this.replan(); continue; }
-          if (t === 'CC' && row.health < c.tundishWearPct - EPS){
-            const b = this.mkBlock('TD', st.row, this.now, c.tdForcedDur, { forced:true, movable:false, removable:false }); this.blocks.push(b);
-            this.emit(`${row.id} TUNDISH WORN OUT · forced ${c.tdForcedDur} min change before ${h.name}`, 'bad', { kind:'forcedTundish' });
+          if (t === 'CC' && !st.startup && row.health < this.wearFor('CC') - EPS){
+            this.blocks.push(this.mkBlock('TD', st.row, this.now, c.times.tdForcedDur, { forced:true, movable:false, removable:false }));
+            this.emit(`${row.id} TUNDISH WORN OUT · forced ${c.times.tdForcedDur} min change before ${h.name}`, 'bad', { kind:'forcedTundish' });
             this.replan(); continue; }
-          if (!this.startStage(h, st)) continue; }
-        if (st.state === 'running' && this.now >= st.actualEnd - EPS) finishSafe(this, h, st); } }
-    if (this.now >= c.shiftMin - EPS){ this.finished = true; this.emit(`End of shift · ${s.cast} heats · ${money(this.score)}`, 'ok', { kind:'end' }); }
+          this.startStage(h, st); }
+        if (st.state === 'running' && this.now >= st.actualEnd - EPS) this.finishStage(h, st); } }
+    if (this.now >= c.sim.horizonMin - EPS){ this.finished = true; this.emit(`End of horizon · ${s.cast} heats · ${Math.round(s.tons).toLocaleString('en-US')} t`, 'ok', { kind:'end' }); }
   }
   run(min, step){ step = step || 1; for (let m = 0; m < min && !this.finished; m += step) this.tick(Math.min(step, min - m)); }
 
-  // ---------- summaries ----------
-  won(){ return this.stats.cast >= this.level.target; }
-  summary(){ return Object.assign({ level:this.level.id, now:this.clock(this.now), finished:this.finished, won:this.won(), score:this.score, scorePerHeat:Math.round(this.scorePerHeat),
+  // ---------- automatic planning helper ----------
+  /** keeps a few heats in flight: plans repairs and tundish changes before health runs out, moves heats to an idle caster and
+      prefers queued heats that continue a caster's mold and grade group */
+  autoFill(){
+    const t = this.cfg.times, inFlight = () => this.heats.filter(h => h.placed && h.stages.CC.state === 'planned').length;
+    const wanted = 2 * this.rowsOfType('EAF').length + this.rowsOfType('CC').length;
+    const tools = () => {
+      for (const r of this.rowsOfType('EAF')){ const late = this.rowPieces(r).find(p => !p.isBlock && p.state === 'planned' && p.late); if (late) this.placeTool('REPAIR', r, late.start); }
+      for (const r of this.rowsOfType('CC')){ const late = this.rowPieces(r).find(p => !p.isBlock && p.state === 'planned' && p.late); if (late) this.placeTool('TD', r, late.start); } };
+    tools();
+    for (const h of this.heats){ const L = h.stages.LF, C = h.stages.CC; if (!h.placed || C.state !== 'planned' || L.state === 'done') continue;
+      const ready = L.start + L.minDur + t.gapLC, slack = C.start - ready; if (slack < 30) continue;
+      let done = false;
+      for (const r of this.rowsOfType('CC')){ if (r === C.row || done || !this.ccAllows(r, h.mold)) continue;
+        for (let delta = -Math.round(slack / this.cfg.sim.snap) * this.cfg.sim.snap; delta < 0 && !done; delta += this.cfg.sim.snap){ if (this.previewValid(h, this.previewMove(h, 'CC', delta, r))){ this.moveHeat(h, 'CC', delta, r); done = true; } } } }
+    let guard = 0;
+    while (inFlight() < wanted && this.backlog.length && guard++ < 4){
+      const ends = this.rowsOfType('CC').map(r => { let g = this.rows[r].group; for (const p of this.rowPieces(r)) if (!p.isBlock) g = p.group; return { r, mold:this.rowMoldAtEnd(r), g }; });
+      const q = this.queue.filter(h => this.rowsOfType('CC').some(r => this.ccAllows(r, h.mold)));
+      const pick = q.find(h => ends.some(e => e.mold === h.mold && (!e.g || e.g === h.group))) || q.find(h => ends.some(e => e.mold === h.mold)) || q[0];
+      if (!pick || this.autoPlaceNext(pick) == null) break; }
+    tools();
+  }
+
+  // ---------- KPIs and summaries ----------
+  kpis(){
+    const s = this.stats, cc = this.rowsOfType('CC');
+    let casting = 0;
+    for (const h of this.heats){ const C = h.stages.CC; if (!h.placed || C.state === 'planned' || C.state === 'queued') continue;
+      const st = C.start + this.startupPart(C), en = Math.min(this.stEnd(C), this.now); if (en > st) casting += en - st; }
+    const hours = this.now / 60;
+    return { heats:s.cast, tons:s.tons, tph: hours > 0 ? s.tons / hours : 0, ccUtil: this.now > 0 ? casting / (this.now * cc.length) : 0,
+      coldStarts:s.coldStarts, breaks:s.breaks, waitMin:s.eafHoldMin + s.ladleWaitMin, eafHoldMin:s.eafHoldMin, ladleWaitMin:s.ladleWaitMin,
+      planned:this.heats.filter(h => h.placed && !h.done).length, backlog:this.backlog.length };
+  }
+  summary(){ return Object.assign({ now:this.clock(this.now), day:this.day(this.now), finished:this.finished,
     health:this.rows.filter(r => r.health != null).map(r => r.id + ' ' + Math.round(r.health) + '%'),
-    placed:this.heats.filter(h => h.placed && !h.done).map(h => h.name), queue:this.queue.map(h => h.name) }, this.stats); }
-  describeHeats(){ return this.heats.map(h => Object.assign({ name:h.name, size:h.size, family:h.family, done:h.done }, Object.fromEntries(ORDER.map(t => { const s = h.stages[t]; return [t, { row:s.row, start:Math.round(s.start*10)/10, dur:Math.round(s.dur), state:s.state, flags:s.flags.slice(), late:!!s.late }]; })))); }
-  describeBlocks(){ return this.blocks.map(b => ({ kind:b.kind, row:b.row, start:Math.round(b.start), dur:b.dur, state:b.state, forced:b.forced, derived:b.derived, size:b.size })); }
+    placed:this.heats.filter(h => h.placed && !h.done).map(h => h.name), queue:this.queue.map(h => h.name) }, this.stats, this.kpis()); }
+  describeHeats(){ return this.heats.map(h => Object.assign({ name:h.name, order:h.order, grade:h.grade, group:h.group, mold:h.mold, length:h.length, buckets:h.buckets, done:h.done }, Object.fromEntries(ORDER.map(t => { const s = h.stages[t]; return [t, { row:s.row, start:Math.round(s.start*10)/10, dur:Math.round(s.dur), minDur:s.minDur, nomDur:s.nomDur, state:s.state, flags:s.flags.slice(), late:!!s.late, startup:!!s.startup, coldCause:s.coldCause || null }]; })))); }
+  describeBlocks(){ return this.blocks.map(b => ({ kind:b.kind, row:b.row, start:Math.round(b.start*10)/10, dur:b.dur, state:b.state, forced:b.forced, derived:b.derived, mold:b.mold, heat:b.heat && b.heat.name, k:b.k, due:b.due, late:!!b.late })); }
 }
-function finishSafe(m, h, st){ m.finishStage(h, st); }
 
-// ---------- bots (harness and calibration) ----------
-/** naive: keeps the queue flowing, never plans tools */
-const inFlight = m => m.heats.filter(h => h.placed && h.stages.CC.state === 'planned').length;
-const wanted = m => 2 * m.rowsOfType('EAF').length + m.rowsOfType('CC').length;
-function naiveBot(m){ if (inFlight(m) < wanted(m)) m.autoPlaceNext(); }
-/** smart: plans repairs and tundish changes before health runs out, groups heats by billet size per caster */
-function smartBot(m){
-  const c = m.cfg;
-  const tools = () => {
-    for (const r of m.rowsOfType('EAF')){ const late = m.rowPieces(r).find(p => !p.isBlock && p.state === 'planned' && p.late); if (late) m.placeTool('REPAIR', r, late.start); }
-    for (const r of m.rowsOfType('CC')){ const late = m.rowPieces(r).find(p => !p.isBlock && p.state === 'planned' && p.late); if (late) m.placeTool('TD', r, late.start); } };
-  tools();
-  for (const h of m.heats){ const L = h.stages.LF, C = h.stages.CC; if (!h.placed || C.state !== 'planned' || L.state === 'done') continue;
-    const ready = L.start + L.minDur + c.gapLC, slack = C.start - ready; if (slack < 30) continue;
-    let done = false;
-    for (const r of m.rowsOfType('CC')){ if (r === C.row || done) continue;
-      for (let delta = -Math.round(slack / c.snap) * c.snap; delta < 0 && !done; delta += c.snap){ if (m.previewValid(h, m.previewMove(h, 'CC', delta, r))){ m.moveHeat(h, 'CC', delta, r); done = true; } } } }
-  let guard = 0;
-  while (inFlight(m) < wanted(m) && guard++ < 4){
-    // prefer a queued heat that continues a caster's current billet size and grade family
-    const ends = m.rowsOfType('CC').map(r => { let fam = m.rows[r].family; for (const p of m.rowPieces(r)) if (!p.isBlock) fam = p.family; return { size:m.rowMoldAtEnd(r), fam }; });
-    const pick = m.queue.find(h => ends.some(e => e.size === h.size && (!e.fam || e.fam === h.family))) || m.queue.find(h => ends.some(e => e.size === h.size)) || m.queue[0];
-    if (m.autoPlaceNext(pick) == null) break; }
-  tools();
-}
-/** runs a bot to the end of the shift; returns the number of player-like actions it took */
-function runBot(model, bot, stepMin){ stepMin = stepMin || 5; let actions = 0; while (!model.finished){ const before = model.nextSeq; bot(model); if (model.nextSeq !== before) actions++; model.tick(stepMin); } return actions; }
-
-return { PARAMS, LEVELS, ORDER, SIZES, FAMILIES, defaults, sanitize, Model, mulberry32, money, naiveBot, smartBot, runBot };
+return { ORDER, LINE_TYPES, TOOLS, FIELDS, GROUP_COLORS, DEFAULT_LISTS, defaults, sanitize, validate, tphKey, tphFor, castMinutes, gradeOf, moldOf, groupsOf, groupColor,
+  encodeConfig, decodeConfig, getPath, setPath, validTime, timeToMin, minToTime, Model, mulberry32 };
 });

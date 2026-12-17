@@ -1,58 +1,110 @@
 {
-  "generated": "2026-12-17T15:29:43.026Z",
+  "generated": "2026-12-17T16:18:43.398Z",
   "results": [
     {
-      "level": 1,
+      "page": "config#plant",
       "device": "phone-390",
       "kind": "phone",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
+        "hasFields": true,
         "noErrors": true
       },
       "measures": {
         "scrollW": 390,
         "innerW": 390,
-        "innerH": 844,
-        "docH": 1439,
-        "boardW": 356,
-        "boardH": 256,
-        "boardTop": 88,
-        "rows": 3,
-        "rowH": 70,
-        "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 355,
-        "statsTop": 1157.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
+        "inputs": 19
       },
-      "errors": [],
-      "shot": "test\\shots\\L1-phone-390.png"
+      "errors": []
     },
     {
-      "level": 2,
+      "page": "config#products",
+      "device": "phone-390",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 390,
+        "innerW": 390,
+        "inputs": 29
+      },
+      "errors": []
+    },
+    {
+      "page": "config#rates",
+      "device": "phone-390",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 390,
+        "innerW": 390,
+        "inputs": 40
+      },
+      "errors": []
+    },
+    {
+      "page": "config#times",
+      "device": "phone-390",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 390,
+        "innerW": 390,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#orders",
+      "device": "phone-390",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 390,
+        "innerW": 390,
+        "inputs": 36
+      },
+      "errors": []
+    },
+    {
+      "page": "config#sim",
+      "device": "phone-390",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 390,
+        "innerW": 390,
+        "inputs": 13
+      },
+      "errors": []
+    },
+    {
+      "page": "plant small",
       "device": "phone-390",
       "kind": "phone",
       "score": 100,
@@ -75,34 +127,34 @@
         "scrollW": 390,
         "innerW": 390,
         "innerH": 844,
-        "docH": 1503,
+        "docH": 1864,
         "boardW": 356,
         "boardH": 326,
-        "boardTop": 82,
+        "boardTop": 136,
         "rows": 4,
         "rowH": 70,
         "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
+        "minPieceW": 49.50000000000001,
         "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 200,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 419,
-        "statsTop": 1221.5,
+        "pauseW": 96,
+        "queueTop": 473,
+        "statsTop": 1583,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L2-phone-390.png"
+      "shot": null
     },
     {
-      "level": 3,
+      "page": "plant default",
       "device": "phone-390",
       "kind": "phone",
       "score": 100,
@@ -125,134 +177,34 @@
         "scrollW": 390,
         "innerW": 390,
         "innerH": 844,
-        "docH": 1507,
-        "boardW": 356,
-        "boardH": 466,
-        "boardTop": 82,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 165,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 559,
-        "statsTop": 1225.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L3-phone-390.png"
-    },
-    {
-      "level": 4,
-      "device": "phone-390",
-      "kind": "phone",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 390,
-        "innerW": 390,
-        "innerH": 844,
-        "docH": 1513,
-        "boardW": 356,
-        "boardH": 466,
-        "boardTop": 88,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 165,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 565,
-        "statsTop": 1231.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L4-phone-390.png"
-    },
-    {
-      "level": 5,
-      "device": "phone-390",
-      "kind": "phone",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 390,
-        "innerW": 390,
-        "innerH": 844,
-        "docH": 1647,
+        "docH": 1903,
         "boardW": 356,
         "boardH": 606,
-        "boardTop": 82,
+        "boardTop": 136,
         "rows": 8,
         "rowH": 70,
         "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
+        "minPieceW": 49.50000000000001,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
+        "toolsVisible": 3,
         "smallestCard": 165,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 699,
-        "statsTop": 1365.5,
+        "pauseW": 96,
+        "queueTop": 753,
+        "statsTop": 1622,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L5-phone-390.png"
+      "shot": null
     },
     {
-      "level": 6,
+      "page": "plant large",
       "device": "phone-390",
       "kind": "phone",
       "score": 100,
@@ -275,34 +227,136 @@
         "scrollW": 390,
         "innerW": 390,
         "innerH": 844,
-        "docH": 1654,
+        "docH": 1907,
         "boardW": 356,
-        "boardH": 613,
-        "boardTop": 82,
-        "rows": 9,
-        "rowH": 63,
+        "boardH": 610,
+        "boardTop": 136,
+        "rows": 12,
+        "rowH": 47,
         "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
+        "minPieceW": 49.50000000000001,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
+        "toolsVisible": 3,
         "smallestCard": 165,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 706,
-        "statsTop": 1372.5,
+        "pauseW": 96,
+        "queueTop": 757,
+        "statsTop": 1626,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L6-phone-390.png"
+      "shot": null
     },
     {
-      "level": 1,
+      "page": "config#plant",
+      "device": "phone-412",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 412,
+        "innerW": 412,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#products",
+      "device": "phone-412",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 412,
+        "innerW": 412,
+        "inputs": 29
+      },
+      "errors": []
+    },
+    {
+      "page": "config#rates",
+      "device": "phone-412",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 412,
+        "innerW": 412,
+        "inputs": 40
+      },
+      "errors": []
+    },
+    {
+      "page": "config#times",
+      "device": "phone-412",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 412,
+        "innerW": 412,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#orders",
+      "device": "phone-412",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 412,
+        "innerW": 412,
+        "inputs": 36
+      },
+      "errors": []
+    },
+    {
+      "page": "config#sim",
+      "device": "phone-412",
+      "kind": "phone",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 412,
+        "innerW": 412,
+        "inputs": 13
+      },
+      "errors": []
+    },
+    {
+      "page": "plant small",
       "device": "phone-412",
       "kind": "phone",
       "score": 100,
@@ -325,84 +379,34 @@
         "scrollW": 412,
         "innerW": 412,
         "innerH": 915,
-        "docH": 1424,
-        "boardW": 378,
-        "boardH": 256,
-        "boardTop": 88,
-        "rows": 3,
-        "rowH": 70,
-        "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 355,
-        "statsTop": 1143,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L1-phone-412.png"
-    },
-    {
-      "level": 2,
-      "device": "phone-412",
-      "kind": "phone",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 412,
-        "innerW": 412,
-        "innerH": 915,
-        "docH": 1488,
+        "docH": 1850,
         "boardW": 378,
         "boardH": 326,
-        "boardTop": 82,
+        "boardTop": 136,
         "rows": 4,
         "rowH": 70,
         "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
+        "minPieceW": 49.50000000000001,
         "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 200,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 419,
-        "statsTop": 1207,
+        "pauseW": 96,
+        "queueTop": 473,
+        "statsTop": 1568.5,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L2-phone-412.png"
+      "shot": null
     },
     {
-      "level": 3,
+      "page": "plant default",
       "device": "phone-412",
       "kind": "phone",
       "score": 100,
@@ -425,134 +429,34 @@
         "scrollW": 412,
         "innerW": 412,
         "innerH": 915,
-        "docH": 1498,
-        "boardW": 378,
-        "boardH": 466,
-        "boardTop": 88,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 176,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 565,
-        "statsTop": 1217,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L3-phone-412.png"
-    },
-    {
-      "level": 4,
-      "device": "phone-412",
-      "kind": "phone",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 412,
-        "innerW": 412,
-        "innerH": 915,
-        "docH": 1498,
-        "boardW": 378,
-        "boardH": 466,
-        "boardTop": 88,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 176,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 565,
-        "statsTop": 1217,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L4-phone-412.png"
-    },
-    {
-      "level": 5,
-      "device": "phone-412",
-      "kind": "phone",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 412,
-        "innerW": 412,
-        "innerH": 915,
-        "docH": 1632,
+        "docH": 1889,
         "boardW": 378,
         "boardH": 606,
-        "boardTop": 82,
+        "boardTop": 136,
         "rows": 8,
         "rowH": 70,
         "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
+        "minPieceW": 49.50000000000001,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
+        "toolsVisible": 3,
         "smallestCard": 176,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 699,
-        "statsTop": 1351,
+        "pauseW": 96,
+        "queueTop": 753,
+        "statsTop": 1607.5,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L5-phone-412.png"
+      "shot": null
     },
     {
-      "level": 6,
+      "page": "plant large",
       "device": "phone-412",
       "kind": "phone",
       "score": 100,
@@ -575,34 +479,136 @@
         "scrollW": 412,
         "innerW": 412,
         "innerH": 915,
-        "docH": 1684,
+        "docH": 1941,
         "boardW": 378,
         "boardH": 658,
-        "boardTop": 82,
-        "rows": 9,
-        "rowH": 68,
+        "boardTop": 136,
+        "rows": 12,
+        "rowH": 51,
         "pxPerMin": 1.1,
-        "minPieceW": 55.00000000000001,
+        "minPieceW": 49.50000000000001,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
+        "toolsVisible": 3,
         "smallestCard": 176,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 751,
-        "statsTop": 1403,
+        "pauseW": 96,
+        "queueTop": 805,
+        "statsTop": 1659.5,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L6-phone-412.png"
+      "shot": null
     },
     {
-      "level": 1,
+      "page": "config#plant",
+      "device": "tablet-768",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 768,
+        "innerW": 768,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#products",
+      "device": "tablet-768",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 768,
+        "innerW": 768,
+        "inputs": 29
+      },
+      "errors": []
+    },
+    {
+      "page": "config#rates",
+      "device": "tablet-768",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 768,
+        "innerW": 768,
+        "inputs": 40
+      },
+      "errors": []
+    },
+    {
+      "page": "config#times",
+      "device": "tablet-768",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 768,
+        "innerW": 768,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#orders",
+      "device": "tablet-768",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 768,
+        "innerW": 768,
+        "inputs": 36
+      },
+      "errors": []
+    },
+    {
+      "page": "config#sim",
+      "device": "tablet-768",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 768,
+        "innerW": 768,
+        "inputs": 13
+      },
+      "errors": []
+    },
+    {
+      "page": "plant small",
       "device": "tablet-768",
       "kind": "tablet",
       "score": 100,
@@ -625,84 +631,34 @@
         "scrollW": 768,
         "innerW": 768,
         "innerH": 1024,
-        "docH": 1024,
-        "boardW": 734,
-        "boardH": 256,
-        "boardTop": 57,
-        "rows": 3,
-        "rowH": 70,
-        "pxPerMin": 1.3125,
-        "minPieceW": 65.625,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 324,
-        "statsTop": 680.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L1-tablet-768.png"
-    },
-    {
-      "level": 2,
-      "device": "tablet-768",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 768,
-        "innerW": 768,
-        "innerH": 1024,
-        "docH": 1024,
+        "docH": 1222,
         "boardW": 734,
         "boardH": 326,
-        "boardTop": 98,
+        "boardTop": 105,
         "rows": 4,
         "rowH": 70,
-        "pxPerMin": 1.3125,
-        "minPieceW": 65.625,
+        "pxPerMin": 1.2958333333333334,
+        "minPieceW": 58.3125,
         "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 200,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 435,
-        "statsTop": 791.5,
+        "pauseW": 96,
+        "queueTop": 442,
+        "statsTop": 1004,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L2-tablet-768.png"
+      "shot": null
     },
     {
-      "level": 3,
+      "page": "plant default",
       "device": "tablet-768",
       "kind": "tablet",
       "score": 100,
@@ -725,134 +681,34 @@
         "scrollW": 768,
         "innerW": 768,
         "innerH": 1024,
-        "docH": 1108,
-        "boardW": 734,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.3125,
-        "minPieceW": 65.625,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 170,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 534,
-        "statsTop": 942,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L3-tablet-768.png"
-    },
-    {
-      "level": 4,
-      "device": "tablet-768",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 768,
-        "innerW": 768,
-        "innerH": 1024,
-        "docH": 1108,
-        "boardW": 734,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.3125,
-        "minPieceW": 65.625,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 170,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 534,
-        "statsTop": 942,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L4-tablet-768.png"
-    },
-    {
-      "level": 5,
-      "device": "tablet-768",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 768,
-        "innerW": 768,
-        "innerH": 1024,
-        "docH": 1289,
+        "docH": 1603,
         "boardW": 734,
         "boardH": 606,
-        "boardTop": 98,
+        "boardTop": 105,
         "rows": 8,
         "rowH": 70,
-        "pxPerMin": 1.3125,
-        "minPieceW": 65.625,
+        "pxPerMin": 1.2958333333333334,
+        "minPieceW": 58.3125,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 170,
+        "toolsVisible": 3,
+        "smallestCard": 180,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 715,
-        "statsTop": 1123,
+        "pauseW": 96,
+        "queueTop": 722,
+        "statsTop": 1385,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L5-tablet-768.png"
+      "shot": null
     },
     {
-      "level": 6,
+      "page": "plant large",
       "device": "tablet-768",
       "kind": "tablet",
       "score": 100,
@@ -875,36 +731,490 @@
         "scrollW": 768,
         "innerW": 768,
         "innerH": 1024,
-        "docH": 1359,
+        "docH": 1739,
         "boardW": 734,
-        "boardH": 676,
-        "boardTop": 98,
-        "rows": 9,
-        "rowH": 70,
-        "pxPerMin": 1.3125,
-        "minPieceW": 65.625,
+        "boardH": 742,
+        "boardTop": 105,
+        "rows": 12,
+        "rowH": 58,
+        "pxPerMin": 1.2958333333333334,
+        "minPieceW": 58.3125,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 170,
+        "toolsVisible": 3,
+        "smallestCard": 180,
         "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 785,
+        "pauseW": 96,
+        "queueTop": 858,
+        "statsTop": 1521,
+        "fontOk": true,
+        "splash": {
+          "innerScrollers": [],
+          "startW": 163.203125
+        }
+      },
+      "errors": [],
+      "shot": null
+    },
+    {
+      "page": "config#plant",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#products",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "inputs": 29
+      },
+      "errors": []
+    },
+    {
+      "page": "config#rates",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "inputs": 40
+      },
+      "errors": []
+    },
+    {
+      "page": "config#times",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#orders",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "inputs": 36
+      },
+      "errors": []
+    },
+    {
+      "page": "config#sim",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "inputs": 13
+      },
+      "errors": []
+    },
+    {
+      "page": "plant small",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "boardVisibleOnLoad": true,
+        "piecesReadable": true,
+        "rowsTouchable": true,
+        "allCardsVisible": true,
+        "toolsVisible": true,
+        "cardsWideEnough": true,
+        "pauseTouchable": true,
+        "queuePlacement": true,
+        "boardFitsViewport": true,
+        "splashNoInnerScroll": true,
+        "splashStartVisible": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "innerH": 768,
+        "docH": 968,
+        "boardW": 990,
+        "boardH": 326,
+        "boardTop": 96,
+        "rows": 4,
+        "rowH": 70,
+        "pxPerMin": 1.8291666666666666,
+        "minPieceW": 82.3125,
+        "queueBelow": true,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 200,
+        "pauseH": 36,
+        "pauseW": 96,
+        "queueTop": 433,
+        "statsTop": 812.5,
+        "fontOk": true,
+        "splash": {
+          "innerScrollers": [],
+          "startW": 163.203125
+        }
+      },
+      "errors": [],
+      "shot": null
+    },
+    {
+      "page": "plant default",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "boardVisibleOnLoad": true,
+        "piecesReadable": true,
+        "rowsTouchable": true,
+        "allCardsVisible": true,
+        "toolsVisible": true,
+        "cardsWideEnough": true,
+        "pauseTouchable": true,
+        "queuePlacement": true,
+        "boardFitsViewport": true,
+        "splashNoInnerScroll": true,
+        "splashStartVisible": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "innerH": 768,
+        "docH": 1387,
+        "boardW": 720,
+        "boardH": 558,
+        "boardTop": 96,
+        "rows": 8,
+        "rowH": 64,
+        "pxPerMin": 1.2666666666666666,
+        "minPieceW": 57,
+        "queueBelow": false,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 238,
+        "pauseH": 36,
+        "pauseW": 96,
+        "queueTop": 95,
+        "statsTop": 1232,
+        "fontOk": true,
+        "splash": {
+          "innerScrollers": [],
+          "startW": 163.203125
+        }
+      },
+      "errors": [],
+      "shot": null
+    },
+    {
+      "page": "plant large",
+      "device": "tablet-1024",
+      "kind": "tablet",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "boardVisibleOnLoad": true,
+        "piecesReadable": true,
+        "rowsTouchable": true,
+        "allCardsVisible": true,
+        "toolsVisible": true,
+        "cardsWideEnough": true,
+        "pauseTouchable": true,
+        "queuePlacement": true,
+        "boardFitsViewport": true,
+        "splashNoInnerScroll": true,
+        "splashStartVisible": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1024,
+        "innerW": 1024,
+        "innerH": 768,
+        "docH": 1387,
+        "boardW": 720,
+        "boardH": 574,
+        "boardTop": 96,
+        "rows": 12,
+        "rowH": 44,
+        "pxPerMin": 1.2666666666666666,
+        "minPieceW": 57,
+        "queueBelow": false,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 238,
+        "pauseH": 36,
+        "pauseW": 96,
+        "queueTop": 95,
+        "statsTop": 1232,
+        "fontOk": true,
+        "splash": {
+          "innerScrollers": [],
+          "startW": 163.203125
+        }
+      },
+      "errors": [],
+      "shot": null
+    },
+    {
+      "page": "config#plant",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#products",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "inputs": 29
+      },
+      "errors": []
+    },
+    {
+      "page": "config#rates",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "inputs": 40
+      },
+      "errors": []
+    },
+    {
+      "page": "config#times",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "inputs": 19
+      },
+      "errors": []
+    },
+    {
+      "page": "config#orders",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "inputs": 36
+      },
+      "errors": []
+    },
+    {
+      "page": "config#sim",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "hasFields": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "inputs": 13
+      },
+      "errors": []
+    },
+    {
+      "page": "plant small",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "boardVisibleOnLoad": true,
+        "piecesReadable": true,
+        "rowsTouchable": true,
+        "allCardsVisible": true,
+        "toolsVisible": true,
+        "cardsWideEnough": true,
+        "pauseTouchable": true,
+        "queuePlacement": true,
+        "boardFitsViewport": true,
+        "splashNoInnerScroll": true,
+        "splashStartVisible": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "innerH": 768,
+        "docH": 929,
+        "boardW": 1332,
+        "boardH": 326,
+        "boardTop": 57,
+        "rows": 4,
+        "rowH": 70,
+        "pxPerMin": 2.5416666666666665,
+        "minPieceW": 114.375,
+        "queueBelow": true,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 200,
+        "pauseH": 36,
+        "pauseW": 96,
+        "queueTop": 394,
+        "statsTop": 773.5,
+        "fontOk": true,
+        "splash": {
+          "innerScrollers": [],
+          "startW": 163.203125
+        }
+      },
+      "errors": [],
+      "shot": null
+    },
+    {
+      "page": "plant default",
+      "device": "desktop-1366",
+      "kind": "desktop",
+      "score": 100,
+      "checks": {
+        "noHorizontalScroll": true,
+        "boardVisibleOnLoad": true,
+        "piecesReadable": true,
+        "rowsTouchable": true,
+        "allCardsVisible": true,
+        "toolsVisible": true,
+        "cardsWideEnough": true,
+        "pauseTouchable": true,
+        "queuePlacement": true,
+        "boardFitsViewport": true,
+        "splashNoInnerScroll": true,
+        "splashStartVisible": true,
+        "noErrors": true
+      },
+      "measures": {
+        "scrollW": 1366,
+        "innerW": 1366,
+        "innerH": 768,
+        "docH": 1348,
+        "boardW": 1062,
+        "boardH": 558,
+        "boardTop": 57,
+        "rows": 8,
+        "rowH": 64,
+        "pxPerMin": 1.9791666666666667,
+        "minPieceW": 89.0625,
+        "queueBelow": false,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 238,
+        "pauseH": 36,
+        "pauseW": 96,
+        "queueTop": 56,
         "statsTop": 1193,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L6-tablet-768.png"
+      "shot": null
     },
     {
-      "level": 1,
-      "device": "tablet-1024",
-      "kind": "tablet",
+      "page": "plant large",
+      "device": "desktop-1366",
+      "kind": "desktop",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
@@ -922,587 +1232,139 @@
         "noErrors": true
       },
       "measures": {
-        "scrollW": 1024,
-        "innerW": 1024,
+        "scrollW": 1366,
+        "innerW": 1366,
         "innerH": 768,
-        "docH": 836,
-        "boardW": 990,
-        "boardH": 256,
+        "docH": 1348,
+        "boardW": 1062,
+        "boardH": 574,
         "boardTop": 57,
-        "rows": 3,
-        "rowH": 70,
-        "pxPerMin": 1.8458333333333334,
-        "minPieceW": 92.29166666666667,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 324,
-        "statsTop": 680.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L1-tablet-1024.png"
-    },
-    {
-      "level": 2,
-      "device": "tablet-1024",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1024,
-        "innerW": 1024,
-        "innerH": 768,
-        "docH": 906,
-        "boardW": 990,
-        "boardH": 326,
-        "boardTop": 57,
-        "rows": 4,
-        "rowH": 70,
-        "pxPerMin": 1.8458333333333334,
-        "minPieceW": 92.29166666666667,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 394,
-        "statsTop": 750.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L2-tablet-1024.png"
-    },
-    {
-      "level": 3,
-      "device": "tablet-1024",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1024,
-        "innerW": 1024,
-        "innerH": 768,
-        "docH": 1121,
-        "boardW": 730,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.3041666666666667,
-        "minPieceW": 65.20833333333333,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 966,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L3-tablet-1024.png"
-    },
-    {
-      "level": 4,
-      "device": "tablet-1024",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1024,
-        "innerW": 1024,
-        "innerH": 768,
-        "docH": 1121,
-        "boardW": 730,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 1.3041666666666667,
-        "minPieceW": 65.20833333333333,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 966,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L4-tablet-1024.png"
-    },
-    {
-      "level": 5,
-      "device": "tablet-1024",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1024,
-        "innerW": 1024,
-        "innerH": 768,
-        "docH": 1202,
-        "boardW": 730,
-        "boardH": 558,
-        "boardTop": 57,
-        "rows": 8,
-        "rowH": 64,
-        "pxPerMin": 1.3041666666666667,
-        "minPieceW": 65.20833333333333,
+        "rows": 12,
+        "rowH": 44,
+        "pxPerMin": 1.9791666666666667,
+        "minPieceW": 89.0625,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 228,
+        "toolsVisible": 3,
+        "smallestCard": 238,
         "pauseH": 36,
-        "pauseW": 90,
+        "pauseW": 96,
         "queueTop": 56,
-        "statsTop": 1046.5,
+        "statsTop": 1193,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L5-tablet-1024.png"
+      "shot": null
     },
     {
-      "level": 6,
-      "device": "tablet-1024",
-      "kind": "tablet",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1024,
-        "innerW": 1024,
-        "innerH": 768,
-        "docH": 1202,
-        "boardW": 730,
-        "boardH": 550,
-        "boardTop": 57,
-        "rows": 9,
-        "rowH": 56,
-        "pxPerMin": 1.3041666666666667,
-        "minPieceW": 65.20833333333333,
-        "queueBelow": false,
-        "cardsVisible": 8,
-        "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 1046.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L6-tablet-1024.png"
-    },
-    {
-      "level": 1,
-      "device": "desktop-1366",
+      "page": "config#plant",
+      "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
+        "hasFields": true,
         "noErrors": true
       },
       "measures": {
-        "scrollW": 1366,
-        "innerW": 1366,
-        "innerH": 768,
-        "docH": 768,
-        "boardW": 1332,
-        "boardH": 256,
-        "boardTop": 57,
-        "rows": 3,
-        "rowH": 70,
-        "pxPerMin": 2.558333333333333,
-        "minPieceW": 127.91666666666666,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 324,
-        "statsTop": 600,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
+        "scrollW": 1920,
+        "innerW": 1920,
+        "inputs": 19
       },
-      "errors": [],
-      "shot": "test\\shots\\L1-desktop-1366.png"
+      "errors": []
     },
     {
-      "level": 2,
-      "device": "desktop-1366",
+      "page": "config#products",
+      "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
+        "hasFields": true,
         "noErrors": true
       },
       "measures": {
-        "scrollW": 1366,
-        "innerW": 1366,
-        "innerH": 768,
-        "docH": 825,
-        "boardW": 1332,
-        "boardH": 326,
-        "boardTop": 57,
-        "rows": 4,
-        "rowH": 70,
-        "pxPerMin": 2.558333333333333,
-        "minPieceW": 127.91666666666666,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 394,
-        "statsTop": 670,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
+        "scrollW": 1920,
+        "innerW": 1920,
+        "inputs": 29
       },
-      "errors": [],
-      "shot": "test\\shots\\L2-desktop-1366.png"
+      "errors": []
     },
     {
-      "level": 3,
-      "device": "desktop-1366",
+      "page": "config#rates",
+      "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
+        "hasFields": true,
         "noErrors": true
       },
       "measures": {
-        "scrollW": 1366,
-        "innerW": 1366,
-        "innerH": 768,
-        "docH": 1121,
-        "boardW": 1072,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 2.0166666666666666,
-        "minPieceW": 100.83333333333333,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 966,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
+        "scrollW": 1920,
+        "innerW": 1920,
+        "inputs": 40
       },
-      "errors": [],
-      "shot": "test\\shots\\L3-desktop-1366.png"
+      "errors": []
     },
     {
-      "level": 4,
-      "device": "desktop-1366",
+      "page": "config#times",
+      "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
+        "hasFields": true,
         "noErrors": true
       },
       "measures": {
-        "scrollW": 1366,
-        "innerW": 1366,
-        "innerH": 768,
-        "docH": 1121,
-        "boardW": 1072,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 2.0166666666666666,
-        "minPieceW": 100.83333333333333,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 966,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
+        "scrollW": 1920,
+        "innerW": 1920,
+        "inputs": 19
       },
-      "errors": [],
-      "shot": "test\\shots\\L4-desktop-1366.png"
+      "errors": []
     },
     {
-      "level": 5,
-      "device": "desktop-1366",
+      "page": "config#orders",
+      "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
+        "hasFields": true,
         "noErrors": true
       },
       "measures": {
-        "scrollW": 1366,
-        "innerW": 1366,
-        "innerH": 768,
-        "docH": 1202,
-        "boardW": 1072,
-        "boardH": 558,
-        "boardTop": 57,
-        "rows": 8,
-        "rowH": 64,
-        "pxPerMin": 2.0166666666666666,
-        "minPieceW": 100.83333333333333,
-        "queueBelow": false,
-        "cardsVisible": 8,
-        "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 1046.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
+        "scrollW": 1920,
+        "innerW": 1920,
+        "inputs": 36
       },
-      "errors": [],
-      "shot": "test\\shots\\L5-desktop-1366.png"
+      "errors": []
     },
     {
-      "level": 6,
-      "device": "desktop-1366",
+      "page": "config#sim",
+      "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
       "checks": {
         "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
+        "hasFields": true,
         "noErrors": true
       },
       "measures": {
-        "scrollW": 1366,
-        "innerW": 1366,
-        "innerH": 768,
-        "docH": 1202,
-        "boardW": 1072,
-        "boardH": 550,
-        "boardTop": 57,
-        "rows": 9,
-        "rowH": 56,
-        "pxPerMin": 2.0166666666666666,
-        "minPieceW": 100.83333333333333,
-        "queueBelow": false,
-        "cardsVisible": 8,
-        "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 1046.5,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
+        "scrollW": 1920,
+        "innerW": 1920,
+        "inputs": 13
       },
-      "errors": [],
-      "shot": "test\\shots\\L6-desktop-1366.png"
+      "errors": []
     },
     {
-      "level": 1,
+      "page": "plant small",
       "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
@@ -1526,83 +1388,33 @@
         "innerW": 1920,
         "innerH": 1080,
         "docH": 1080,
-        "boardW": 1398,
-        "boardH": 256,
-        "boardTop": 57,
-        "rows": 3,
-        "rowH": 70,
-        "pxPerMin": 2.6958333333333333,
-        "minPieceW": 134.79166666666666,
-        "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 324,
-        "statsTop": 600,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L1-desktop-1920.png"
-    },
-    {
-      "level": 2,
-      "device": "desktop-1920",
-      "kind": "desktop",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1920,
-        "innerW": 1920,
-        "innerH": 1080,
-        "docH": 1080,
-        "boardW": 1398,
+        "boardW": 1498,
         "boardH": 326,
         "boardTop": 57,
         "rows": 4,
         "rowH": 70,
-        "pxPerMin": 2.6958333333333333,
-        "minPieceW": 134.79166666666666,
+        "pxPerMin": 2.8875,
+        "minPieceW": 129.9375,
         "queueBelow": true,
-        "cardsVisible": 6,
-        "cards": 6,
-        "toolsVisible": 2,
-        "smallestCard": 190,
+        "cardsVisible": 8,
+        "cards": 8,
+        "toolsVisible": 3,
+        "smallestCard": 200,
         "pauseH": 36,
-        "pauseW": 90,
+        "pauseW": 96,
         "queueTop": 394,
-        "statsTop": 670,
+        "statsTop": 773.5,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L2-desktop-1920.png"
+      "shot": null
     },
     {
-      "level": 3,
+      "page": "plant default",
       "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
@@ -1625,134 +1437,34 @@
         "scrollW": 1920,
         "innerW": 1920,
         "innerH": 1080,
-        "docH": 1121,
-        "boardW": 1138,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 2.154166666666667,
-        "minPieceW": 107.70833333333334,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 966,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L3-desktop-1920.png"
-    },
-    {
-      "level": 4,
-      "device": "desktop-1920",
-      "kind": "desktop",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1920,
-        "innerW": 1920,
-        "innerH": 1080,
-        "docH": 1121,
-        "boardW": 1138,
-        "boardH": 466,
-        "boardTop": 57,
-        "rows": 6,
-        "rowH": 70,
-        "pxPerMin": 2.154166666666667,
-        "minPieceW": 107.70833333333334,
-        "queueBelow": false,
-        "cardsVisible": 7,
-        "cards": 7,
-        "toolsVisible": 2,
-        "smallestCard": 228,
-        "pauseH": 36,
-        "pauseW": 90,
-        "queueTop": 56,
-        "statsTop": 966,
-        "fontOk": true,
-        "splash": {
-          "innerScrollers": [],
-          "startW": 122.203125
-        }
-      },
-      "errors": [],
-      "shot": "test\\shots\\L4-desktop-1920.png"
-    },
-    {
-      "level": 5,
-      "device": "desktop-1920",
-      "kind": "desktop",
-      "score": 100,
-      "checks": {
-        "noHorizontalScroll": true,
-        "boardVisibleOnLoad": true,
-        "piecesReadable": true,
-        "rowsTouchable": true,
-        "allCardsVisible": true,
-        "toolsVisible": true,
-        "cardsWideEnough": true,
-        "pauseTouchable": true,
-        "queuePlacement": true,
-        "boardFitsViewport": true,
-        "splashNoInnerScroll": true,
-        "splashStartVisible": true,
-        "noErrors": true
-      },
-      "measures": {
-        "scrollW": 1920,
-        "innerW": 1920,
-        "innerH": 1080,
-        "docH": 1202,
-        "boardW": 1138,
+        "docH": 1348,
+        "boardW": 1228,
         "boardH": 606,
         "boardTop": 57,
         "rows": 8,
         "rowH": 70,
-        "pxPerMin": 2.154166666666667,
-        "minPieceW": 107.70833333333334,
+        "pxPerMin": 2.325,
+        "minPieceW": 104.62500000000001,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 228,
+        "toolsVisible": 3,
+        "smallestCard": 238,
         "pauseH": 36,
-        "pauseW": 90,
+        "pauseW": 96,
         "queueTop": 56,
-        "statsTop": 1046.5,
+        "statsTop": 1193,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L5-desktop-1920.png"
+      "shot": null
     },
     {
-      "level": 6,
+      "page": "plant large",
       "device": "desktop-1920",
       "kind": "desktop",
       "score": 100,
@@ -1775,31 +1487,31 @@
         "scrollW": 1920,
         "innerW": 1920,
         "innerH": 1080,
-        "docH": 1202,
-        "boardW": 1138,
-        "boardH": 676,
+        "docH": 1348,
+        "boardW": 1228,
+        "boardH": 778,
         "boardTop": 57,
-        "rows": 9,
-        "rowH": 70,
-        "pxPerMin": 2.154166666666667,
-        "minPieceW": 107.70833333333334,
+        "rows": 12,
+        "rowH": 61,
+        "pxPerMin": 2.325,
+        "minPieceW": 104.62500000000001,
         "queueBelow": false,
         "cardsVisible": 8,
         "cards": 8,
-        "toolsVisible": 2,
-        "smallestCard": 228,
+        "toolsVisible": 3,
+        "smallestCard": 238,
         "pauseH": 36,
-        "pauseW": 90,
+        "pauseW": 96,
         "queueTop": 56,
-        "statsTop": 1046.5,
+        "statsTop": 1193,
         "fontOk": true,
         "splash": {
           "innerScrollers": [],
-          "startW": 122.203125
+          "startW": 163.203125
         }
       },
       "errors": [],
-      "shot": "test\\shots\\L6-desktop-1920.png"
+      "shot": null
     }
   ],
   "byKind": {

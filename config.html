@@ -3,92 +3,308 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Meltshop Scheduler · Parameters</title>
+<title>Meltshop Scheduler · Configuration</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;700&display=swap">
 <style>
-  :root{ --bg:#0C0F13; --panel:#1A1F26; --panel2:#12161B; --line:#242C36; --line2:#3A4552; --ink:#E8EDF2; --ink2:#C9D1D9; --mute:#7D8896; --mute2:#5B6672; --hot:#F26B1D; --hot2:#FFD3B8; --warn:#E3A72F;
+  :root{ --bg:#0C0F13; --panel:#1A1F26; --panel2:#12161B; --line:#242C36; --line2:#3A4552; --ink:#E8EDF2; --ink2:#C9D1D9; --mute:#7D8896; --mute2:#5B6672; --hot:#F26B1D; --hot2:#FFD3B8; --warn:#E3A72F; --bad:#E5484D;
     --mono:"IBM Plex Mono",Consolas,"Courier New",monospace; --sans:"IBM Plex Sans","Segoe UI",Arial,sans-serif; }
   *{box-sizing:border-box}
   body{background:var(--bg);color:var(--ink2);font-family:var(--sans);margin:0;padding-block:12px 40px;padding-inline:16px}
-  #app{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  #app{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
   header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
   header h1{font-family:var(--sans);font-size:17px;font-weight:700;letter-spacing:2px;color:var(--ink);margin:0}
   header .sub{color:var(--mute)}
   header a{color:var(--mute);margin-left:auto}
-  p.lead{margin:0;max-width:65ch;line-height:1.5;font-size:14px}
+  nav{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+  nav a{font:12px var(--mono);color:var(--mute);text-decoration:none;padding:9px 12px;border:1px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;margin-bottom:-1px}
+  nav a:hover{color:var(--ink)}
+  nav a[aria-current="page"]{color:var(--hot);background:var(--panel);border-color:var(--line)}
+  nav a:focus-visible{outline:2px solid var(--hot2);outline-offset:-2px}
   .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--bg);padding-block:10px;z-index:2;border-bottom:1px solid var(--line)}
-  button{background:var(--panel);border:1px solid var(--line2);color:var(--ink2);font:12px var(--mono);padding:8px 14px;border-radius:3px;cursor:pointer;letter-spacing:.5px}
+  button,.btn{background:var(--panel);border:1px solid var(--line2);color:var(--ink2);font:12px var(--mono);padding:8px 14px;border-radius:3px;cursor:pointer;letter-spacing:.5px;text-decoration:none;display:inline-block}
   button.primary{background:var(--hot);border-color:var(--hot);color:#12161B;font-weight:700}
-  button:hover{border-color:var(--hot2)} button:focus-visible{outline:2px solid var(--hot2);outline-offset:1px}
+  button:hover,.btn:hover{border-color:var(--hot2)} button:focus-visible,.btn:focus-within{outline:2px solid var(--hot2);outline-offset:1px}
+  button:disabled{opacity:.4;cursor:default;border-color:var(--line2)}
+  .btn input{position:absolute;opacity:0;width:1px;height:1px}
   .status{font:11px var(--mono);color:var(--mute);margin-left:auto}
-  fieldset{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:6px 14px 12px;margin:0}
+  .status.dirty{color:var(--warn)}
+  #warns:empty{display:none}
+  #warns{border-left:3px solid var(--warn);background:var(--panel);padding:8px 12px;font-size:12px;color:var(--warn);line-height:1.6;border-radius:0 4px 4px 0}
+  p.lead{margin:0 0 14px;max-width:75ch;line-height:1.5;font-size:14px}
+  fieldset{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:6px 14px 12px;margin:0 0 14px;min-width:0}
   legend{font:700 11px var(--mono);letter-spacing:1.5px;color:var(--ink2);padding:0 6px}
-  .row{display:grid;grid-template-columns:minmax(180px,1.4fr) 120px 1fr;gap:6px 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  legend span{color:var(--mute);font-weight:400;letter-spacing:0}
+  .help{font-size:11px;color:var(--mute);margin:4px 0 8px;line-height:1.45;max-width:85ch}
+  .row{display:grid;grid-template-columns:minmax(200px,1.4fr) 130px 1fr;gap:6px 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
   .row:last-child{border-bottom:0}
   .row label{font-size:13px;color:var(--ink)}
-  .row .help{grid-column:1 / -1;font-size:11px;color:var(--mute);margin-top:-2px}
-  .row input{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);font:13px var(--mono);padding:6px 8px;border-radius:3px;text-align:right;font-variant-numeric:tabular-nums}
-  .row input:focus-visible{outline:2px solid var(--hot2);outline-offset:0;border-color:var(--hot)}
+  .row .help{grid-column:1 / -1;margin:-2px 0 0}
   .row .unit{font:11px var(--mono);color:var(--mute)}
   .row .unit .def{color:var(--mute2)}
   .row.changed label{color:var(--warn)}
+  input,select{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);font:13px var(--mono);padding:6px 8px;border-radius:3px;font-variant-numeric:tabular-nums}
+  input[type=number],input.num{text-align:right}
+  input:focus-visible,select:focus-visible{outline:2px solid var(--hot2);outline-offset:0;border-color:var(--hot)}
+  input::placeholder{color:var(--mute2)}
+  .tbl{width:100%;border-collapse:collapse;font:12px var(--mono)}
+  .tbl th{color:var(--mute);font-weight:400;letter-spacing:.5px;text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);font-size:11px;white-space:nowrap}
+  .tbl td{padding:4px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
+  .tbl tr:last-child td{border-bottom:0}
+  .tbl td.n,.tbl th.n{text-align:right}
+  .tbl td.x{width:1%;white-space:nowrap}
+  .tbl td.x button{padding:5px 9px}
+  .tbl tfoot td{color:var(--ink);font-weight:700;border-top:1px solid var(--line2)}
+  .tbl .calc{font-size:10px;color:var(--mute);text-align:right;margin-top:2px}
+  .tbl td.bad select{border-color:var(--bad)}
+  .checks{display:flex;gap:4px 12px;flex-wrap:wrap}
+  .checks label{display:flex;gap:5px;align-items:center;font:12px var(--mono);color:var(--ink2);cursor:pointer}
+  .checks input{width:auto;accent-color:var(--hot)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .chips span{display:flex;gap:4px;align-items:center}
+  .chips input{width:84px}
+  .add{margin-top:8px}
+  .scroll{overflow-x:auto}
   .link{display:flex;gap:8px;align-items:center;font:11px var(--mono);color:var(--mute)}
-  .link input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);font:11px var(--mono);padding:6px 8px;border-radius:3px;min-width:0}
-  table.levels{border-collapse:collapse;font:11px var(--mono);width:100%}
-  table.levels th,table.levels td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
-  table.levels th{color:var(--mute);font-weight:400;letter-spacing:1px}
-  @media (max-width:640px){ .row{grid-template-columns:1fr 100px} .row .unit{grid-column:1 / -1} }
+  .link input{flex:1;color:var(--mute);font-size:11px;min-width:0;border-color:var(--line)}
+  @media (max-width:640px){ .row{grid-template-columns:1fr 110px} .row .unit{grid-column:1 / -1} .status{margin-left:0;width:100%} }
 </style>
 </head>
 <body>
 <div id="app">
-  <header><h1>MELTSHOP SCHEDULER</h1><span class="sub">Parameters</span><a href="index.html">← back to the game</a></header>
-  <p class="lead">These numbers define the meltshop and its rules for every level. They are stored in this browser and picked up when a new shift starts. Values that differ from the defaults are highlighted.</p>
+  <header><h1>MELTSHOP SCHEDULER</h1><span class="sub">Configuration</span><a id="back" href="index.html">← back to the scheduler</a></header>
+  <nav id="tabs" aria-label="Configuration pages"></nav>
   <div class="actions">
-    <button class="primary" id="btn-play">SAVE AND PLAY</button>
+    <button class="primary" id="btn-open">SAVE AND OPEN SCHEDULER</button>
     <button id="btn-save">Save</button>
+    <button id="btn-export">Export JSON</button>
+    <label class="btn">Import JSON<input type="file" id="file" accept=".json,application/json"></label>
     <button id="btn-reset">Reset to defaults</button>
     <span class="status" id="status"></span>
   </div>
-  <form id="form"></form>
-  <fieldset><legend>LEVELS (fixed)</legend><div style="overflow-x:auto"><table class="levels" id="levels"></table></div></fieldset>
-  <div class="link"><span>link with these parameters</span><input id="share" readonly><button id="btn-copy">copy</button></div>
+  <div id="warns" role="status"></div>
+  <form id="page" autocomplete="off"></form>
+  <div class="link"><span>link with this configuration</span><input id="share" readonly aria-label="Link with this configuration"><button id="btn-copy">copy</button></div>
 </div>
 <script src="model.js"></script>
 <script>
 (function(){
 'use strict';
-const { PARAMS, LEVELS, defaults, sanitize } = Meltshop;
-const STORE_KEY = 'msched.cfg', DEF = defaults();
-const form = document.getElementById('form'), status = document.getElementById('status'), share = document.getElementById('share');
-function stored(){ try { return sanitize(JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {}); } catch (e) { return defaults(); } }
-function fmt(v){ return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100); }
-function render(values){
-  const groups = [...new Set(PARAMS.map(p => p.group))];
-  form.innerHTML = groups.map(g => `<fieldset><legend>${g.toUpperCase()}</legend>${PARAMS.filter(p => p.group === g).map(p => `
-    <div class="row" data-key="${p.key}">
-      <label for="f-${p.key}">${p.label}</label>
-      <input id="f-${p.key}" name="${p.key}" type="number" min="${p.min}" max="${p.max}" step="${p.step || 1}" value="${fmt(values[p.key])}">
-      <span class="unit">${p.unit || ''} <span class="def">· default ${fmt(p.def)}</span></span>
-      ${p.help ? `<div class="help">${p.help}</div>` : ''}
-    </div>`).join('')}</fieldset>`).join('');
-  markChanged(); updateShare();
+const { FIELDS, LINE_TYPES, sanitize, defaults, validate, tphKey, tphFor, castMinutes, groupsOf, encodeConfig, decodeConfig, getPath, setPath, minToTime, timeToMin, validTime } = Meltshop;
+const STORE_KEY = 'msched.v2', DEF = defaults();
+const PAGES = [
+  { id:'plant', label:'Plant' }, { id:'products', label:'Grades & molds' }, { id:'rates', label:'Casting rates' },
+  { id:'times', label:'Times & rules' }, { id:'orders', label:'Order book' }, { id:'sim', label:'Simulation' } ];
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[ch]));
+const fmt = v => Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
+
+function load(){
+  const qs = new URLSearchParams(location.search);
+  if (qs.get('cfg')){ const c = decodeConfig(qs.get('cfg')); if (c) return sanitize(c); }
+  try { const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null'); if (raw) return sanitize(raw); } catch (e) {}
+  return defaults();
 }
-function read(){ const o = {}; for (const p of PARAMS){ const el = form.elements[p.key]; if (el) o[p.key] = el.value; } return sanitize(o); }
-function markChanged(){ const v = read(); let n = 0;
-  for (const p of PARAMS){ const row = form.querySelector(`.row[data-key="${p.key}"]`); const ch = v[p.key] !== DEF[p.key]; row.classList.toggle('changed', ch); if (ch) n++; }
-  status.textContent = n ? `${n} parameter${n === 1 ? '' : 's'} differ${n === 1 ? 's' : ''} from the defaults` : 'all defaults'; }
-function diff(v){ const d = {}; for (const p of PARAMS) if (v[p.key] !== DEF[p.key]) d[p.key] = v[p.key]; return d; }
-function updateShare(){ const d = diff(read()); const base = location.href.replace(/config\.html.*$/, 'index.html'); share.value = Object.keys(d).length ? base + '?cfg=' + encodeURIComponent(JSON.stringify(d)) : base; }
-function save(){ const v = read(); try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); status.textContent = 'saved'; } catch (e) { status.textContent = 'could not save in this browser; use the link'; } return v; }
-form.addEventListener('input', () => { markChanged(); updateShare(); });
-document.getElementById('btn-save').onclick = save;
-document.getElementById('btn-play').onclick = () => { const v = save(); const d = diff(v); location.href = 'index.html' + (Object.keys(d).length ? '?cfg=' + encodeURIComponent(JSON.stringify(d)) : ''); };
-document.getElementById('btn-reset').onclick = () => { render(defaults()); status.textContent = 'defaults (not saved yet)'; };
-document.getElementById('btn-copy').onclick = async () => { try { await navigator.clipboard.writeText(share.value); status.textContent = 'link copied'; } catch (e) { share.select(); status.textContent = 'select the link and copy it'; } };
-document.getElementById('levels').innerHTML = '<tr><th>Level</th><th>Speed</th><th>EAF</th><th>LF</th><th>Casters</th><th>Billets</th><th>Grades</th><th>Target</th><th>Variation</th><th>Breakdowns</th></tr>' +
-  LEVELS.map(l => `<tr><td>${l.id} · ${l.name}</td><td>×${l.speed}</td><td>${l.eaf}</td><td>${l.lf}</td><td>${l.cc}</td><td>${l.sizes.join('/')}</td><td>${l.families.map(f => f === 'sbq' ? 'SBQ' : 'rebar').join('+')}</td><td>${l.target}</td><td>±${l.variationPct}%</td><td>${l.breakdowns}</td></tr>`).join('');
-render(stored());
+let cfg = load(), savedJson = null, note = '';
+try { const s = localStorage.getItem(STORE_KEY); if (s) savedJson = JSON.stringify(sanitize(JSON.parse(s))); } catch (e) {}
+const pageId = () => { const h = location.hash.slice(1); return PAGES.some(p => p.id === h) ? h : 'plant'; };
+
+// ---------- small builders ----------
+function inp(path, value, o){ o = o || {};
+  const t = o.t || 'num', type = t === 'str' ? 'text' : t === 'time' ? 'time' : 'number';
+  return `<input type="${type}" data-p="${esc(path)}" data-t="${t}"${o.key ? ` data-key="${esc(o.key)}"` : ''} value="${esc(value == null ? '' : (t === 'time' ? value : (typeof value === 'number' ? fmt(value) : value)))}"${o.min != null ? ` min="${o.min}"` : ''}${o.max != null ? ` max="${o.max}"` : ''}${o.step ? ` step="${o.step}"` : (type === 'number' ? ' step="any"' : '')}${o.ph != null ? ` placeholder="${esc(o.ph)}"` : ''}${o.maxlength ? ` maxlength="${o.maxlength}"` : ''} aria-label="${esc(o.label || path)}">`;
+}
+function sel(path, value, options, o){ o = o || {};
+  return `<select data-p="${esc(path)}" data-t="${o.t || 'str'}" aria-label="${esc(o.label || path)}">${options.map(v => `<option value="${esc(v)}"${String(v) === String(value) ? ' selected' : ''}>${esc(o.fmt ? o.fmt(v) : v)}</option>`).join('')}</select>`;
+}
+const btn = (act, list, i, label, title, disabled) => `<button type="button" data-act="${act}" data-list="${list}"${i != null ? ` data-i="${i}"` : ''}${title ? ` title="${esc(title)}" aria-label="${esc(title)}"` : ''}${disabled ? ' disabled' : ''}>${label}</button>`;
+function fieldRows(page){
+  const fs = FIELDS.filter(f => f.page === page), groups = [...new Set(fs.map(f => f.group))];
+  return groups.map(g => `<fieldset><legend>${esc(g.toUpperCase())}</legend>${fs.filter(f => f.group === g).map(f => { const v = getPath(cfg, f.path), d = getPath(DEF, f.path);
+    return `<div class="row${v !== d ? ' changed' : ''}"><label>${esc(f.label)}</label>
+      ${f.type === 'time' ? inp(f.path, minToTime(v), { t:'time', label:f.label }) : inp(f.path, v, { t:f.int ? 'int' : 'num', min:f.min, max:f.max, step:f.step || (f.int ? 1 : 'any'), label:f.label })}
+      <span class="unit">${esc(f.unit || '')} <span class="def">· default ${f.type === 'time' ? minToTime(d) : fmt(d)}</span></span>
+      ${f.help ? `<div class="help">${esc(f.help)}</div>` : ''}</div>`; }).join('')}</fieldset>`).join('');
+}
+
+// ---------- pages ----------
+const molds = () => cfg.molds.map(m => m.name), grades = () => cfg.grades.map(g => g.code);
+const pages = {
+  plant(){
+    return `<p class="lead">Lines of the meltshop, top to bottom as they appear on the board. Names must be unique; renaming a line also renames it in the planned maintenance list.</p>
+      ${fieldRows('plant')}
+      ${LINE_TYPES.map(L => { const list = cfg.plant[L.key], cc = L.type === 'CC';
+        return `<fieldset><legend>${esc(L.label.toUpperCase())} <span>· ${list.length}</span></legend>
+          ${L.type === 'SCR' ? '<div class="help">Each line prepares one bucket at a time. With no lines, buckets are not planned and the EAFs never wait for scrap.</div>' : ''}
+          ${cc ? '<div class="help">A heat can only be cast on a caster that has its mold installed. The mold at start is the one mounted when the simulation begins; the first heat on every caster needs a cold start.</div>' : ''}
+          ${list.length ? `<div class="scroll"><table class="tbl"><tr><th>Name</th>${cc ? '<th>Molds installed</th><th>Mold at start</th>' : ''}<th></th></tr>
+          ${list.map((x, i) => `<tr><td style="width:${cc ? '22%' : '60%'}">${inp(`plant.${L.key}.${i}.name`, x.name, { t:'str', maxlength:14, label:`${x.name} name` })}</td>
+            ${cc ? `<td><div class="checks">${molds().map(m => `<label><input type="checkbox" data-arr="plant.cc.${i}.molds" value="${esc(m)}"${x.molds.includes(m) ? ' checked' : ''}>${esc(m)}</label>`).join('')}</div></td>
+              <td style="width:18%">${sel(`plant.cc.${i}.initialMold`, x.initialMold, x.molds, { label:`${x.name} mold at start` })}</td>` : ''}
+            <td class="x">${btn('del', `plant.${L.key}`, i, '×', `Remove ${x.name}`, list.length <= L.min)}</td></tr>`).join('')}</table></div>` : ''}
+          <div class="add">${btn('add', `plant.${L.key}`, null, `+ add ${L.type === 'SCR' ? 'scrap line' : L.short}`, null, list.length >= L.max)}</div></fieldset>`; }).join('')}`;
+  },
+  products(){
+    const groups = groupsOf(cfg);
+    return `<fieldset><legend>GRADES <span>· ${cfg.grades.length}</span></legend>
+        <div class="help">The group decides tundish compatibility: switching group inside a caster sequence needs a flying tundish change. Board colors follow the group.</div>
+        <datalist id="groups">${groups.map(g => `<option value="${esc(g)}">`).join('')}</datalist>
+        <div class="scroll"><table class="tbl"><tr><th>Grade</th><th>Group</th><th class="n">LF minimum (min)</th><th></th></tr>
+        ${cfg.grades.map((g, i) => `<tr><td>${inp(`grades.${i}.code`, g.code, { t:'str', maxlength:16, label:'Grade code' })}</td>
+          <td><input type="text" list="groups" data-p="grades.${i}.group" data-t="str" maxlength="16" value="${esc(g.group)}" aria-label="Grade group"></td>
+          <td style="width:20%">${inp(`grades.${i}.lfMin`, g.lfMin, { min:1, max:600, label:'LF minimum' })}</td>
+          <td class="x">${btn('del', 'grades', i, '×', `Remove ${g.code}`, cfg.grades.length <= 1)}</td></tr>`).join('')}</table></div>
+        <div class="add">${btn('add', 'grades', null, '+ add grade', null, cfg.grades.length >= 40)}</div></fieldset>
+      <fieldset><legend>MOLDS <span>· ${cfg.molds.length}</span></legend>
+        <div class="help">Billet or round sizes. The cold start time is added to the first heat of every sequence cast with this mold. The base rate is used where the Casting rates page has no value.</div>
+        <div class="scroll"><table class="tbl"><tr><th>Mold</th><th class="n">Cold start (min)</th><th class="n">Base rate (t/h)</th><th class="n">Base casting time</th><th>Installed on</th><th></th></tr>
+        ${cfg.molds.map((m, i) => `<tr><td>${inp(`molds.${i}.name`, m.name, { t:'str', maxlength:12, label:'Mold name' })}</td>
+          <td style="width:16%">${inp(`molds.${i}.coldStart`, m.coldStart, { min:0, max:600, label:'Cold start' })}</td>
+          <td style="width:16%">${inp(`molds.${i}.baseTph`, m.baseTph, { min:1, max:2000, label:'Base rate' })}</td>
+          <td class="n">${Math.round(cfg.plant.ladleTons / m.baseTph * 60)} min</td>
+          <td>${esc(cfg.plant.cc.filter(c => c.molds.includes(m.name)).map(c => c.name).join(', ') || '—')}</td>
+          <td class="x">${btn('del', 'molds', i, '×', `Remove ${m.name}`, cfg.molds.length <= 1)}</td></tr>`).join('')}</table></div>
+        <div class="add">${btn('add', 'molds', null, '+ add mold', null, cfg.molds.length >= 12)}</div></fieldset>
+      <fieldset><legend>BILLET LENGTHS <span>· ${cfg.lengths.length}</span></legend>
+        <div class="help">Cut lengths in meters. They can change inside a sequence without a stop; the casting rate may differ per length.</div>
+        <div class="chips">${cfg.lengths.map((l, i) => `<span>${inp(`lengths.${i}`, l, { min:.5, max:50, step:.5, label:'Length in meters' })} m ${btn('del', 'lengths', i, '×', `Remove ${l} m`, cfg.lengths.length <= 1)}</span>`).join('')}
+          ${btn('add', 'lengths', null, '+ add length', null, cfg.lengths.length >= 8)}</div></fieldset>`;
+  },
+  rates(){
+    return `<p class="lead">Casting rate in tons per hour for every mold, grade and length. Casting time = ladle size (${cfg.plant.ladleTons} t) ÷ rate. An empty cell uses the mold's base rate (shown in grey).</p>
+      ${cfg.molds.map(m => { const on = cfg.plant.cc.filter(c => c.molds.includes(m.name)).map(c => c.name);
+        return `<fieldset><legend>MOLD ${esc(m.name)} <span>· base ${fmt(m.baseTph)} t/h · ${on.length ? 'on ' + esc(on.join(', ')) : 'not installed on any caster'}</span></legend>
+        <div class="scroll"><table class="tbl"><tr><th>Grade</th>${cfg.lengths.map(l => `<th class="n">${fmt(l)} m (t/h)</th>`).join('')}</tr>
+        ${cfg.grades.map(g => `<tr><td>${esc(g.code)} <span style="color:var(--mute)">· ${esc(g.group)}</span></td>${cfg.lengths.map(l => { const k = tphKey(m.name, g.code, l), v = cfg.tph[k];
+          return `<td>${inp('tph', v == null ? '' : v, { t:'tph', key:k, min:1, max:2000, ph:fmt(m.baseTph), label:`Rate ${m.name} ${g.code} ${l} m` })}<div class="calc">${castMinutes(cfg, m.name, g.code, l)} min</div></td>`; }).join('')}</tr>`).join('')}
+        </table></div></fieldset>`; }).join('')}`;
+  },
+  times(){
+    return `<p class="lead">Process times and rules shared by every line. Values that differ from the defaults are highlighted.</p>${fieldRows('times')}`;
+  },
+  orders(){
+    const ccMolds = new Set(cfg.plant.cc.flatMap(c => c.molds));
+    const totH = cfg.orders.reduce((a, o) => a + o.heats, 0);
+    return `<p class="lead">The queue is filled from these orders, top to bottom; the planner can still pick any heat shown in the queue. Leave buckets empty to use the default (${cfg.buckets.defaultPerHeat}).</p>
+      <fieldset><legend>ORDERS <span>· ${cfg.orders.length} orders · ${totH} heats · ${(totH * cfg.plant.ladleTons).toLocaleString('en-US')} t</span></legend>
+      <div class="scroll"><table class="tbl"><tr><th>#</th><th>Order</th><th>Grade</th><th>Mold</th><th>Length</th><th class="n">Heats</th><th class="n">Buckets</th><th class="n">Cast time</th><th class="n">Tons</th><th></th></tr>
+      ${cfg.orders.map((o, i) => `<tr><td style="color:var(--mute)">${i + 1}</td>
+        <td style="width:15%">${inp(`orders.${i}.id`, o.id, { t:'str', maxlength:16, label:'Order id' })}</td>
+        <td>${sel(`orders.${i}.grade`, o.grade, grades(), { label:'Grade' })}</td>
+        <td class="${ccMolds.has(o.mold) ? '' : 'bad'}" title="${ccMolds.has(o.mold) ? '' : 'No caster has this mold'}">${sel(`orders.${i}.mold`, o.mold, molds(), { label:'Mold' })}</td>
+        <td>${sel(`orders.${i}.length`, o.length, cfg.lengths, { t:'num', fmt:l => fmt(l) + ' m', label:'Length' })}</td>
+        <td style="width:9%">${inp(`orders.${i}.heats`, o.heats, { t:'int', min:0, max:500, step:1, label:'Heats' })}</td>
+        <td style="width:9%">${inp(`orders.${i}.buckets`, o.buckets, { t:'nint', min:1, max:6, step:1, ph:cfg.buckets.defaultPerHeat, label:'Buckets per heat' })}</td>
+        <td class="n">${castMinutes(cfg, o.mold, o.grade, o.length)} min</td>
+        <td class="n">${(o.heats * cfg.plant.ladleTons).toLocaleString('en-US')}</td>
+        <td class="x">${btn('up', 'orders', i, '↑', 'Move up', i === 0)} ${btn('down', 'orders', i, '↓', 'Move down', i === cfg.orders.length - 1)} ${btn('del', 'orders', i, '×', `Remove ${o.id}`)}</td></tr>`).join('')}
+      ${cfg.orders.length ? `<tfoot><tr><td></td><td colspan="4">Total</td><td class="n">${totH}</td><td></td><td></td><td class="n">${(totH * cfg.plant.ladleTons).toLocaleString('en-US')}</td><td></td></tr></tfoot>` : ''}
+      </table></div>
+      <div class="add">${btn('add', 'orders', null, '+ add order', null, cfg.orders.length >= 300)}</div></fieldset>`;
+  },
+  sim(){
+    const lines = LINE_TYPES.flatMap(L => cfg.plant[L.key].map(x => x.name));
+    return `<p class="lead">How the simulation runs: start time, horizon, view, and disruptions. Random breakdowns are hidden until they happen; planned maintenance shows on the board from the start.</p>
+      ${fieldRows('sim')}
+      <fieldset><legend>PLANNED MAINTENANCE <span>· ${cfg.sim.downtime.length}</span></legend>
+        <div class="help">Lines that are unavailable at a given time of day (within the horizon). A caster stop breaks its sequence.</div>
+        ${cfg.sim.downtime.length ? `<div class="scroll"><table class="tbl"><tr><th>Line</th><th>Start</th><th class="n">Duration (min)</th><th></th></tr>
+        ${cfg.sim.downtime.map((d, i) => `<tr><td>${sel(`sim.downtime.${i}.line`, d.line, lines, { label:'Line' })}</td>
+          <td style="width:20%">${inp(`sim.downtime.${i}.at`, d.at, { t:'time', label:'Start time' })}</td>
+          <td style="width:20%">${inp(`sim.downtime.${i}.dur`, d.dur, { t:'int', min:5, max:4320, step:5, label:'Duration' })}</td>
+          <td class="x">${btn('del', 'sim.downtime', i, '×', 'Remove')}</td></tr>`).join('')}</table></div>` : ''}
+        <div class="add">${btn('add', 'sim.downtime', null, '+ add maintenance window', null, cfg.sim.downtime.length >= 60)}</div></fieldset>`;
+  },
+};
+
+// ---------- render ----------
+function render(){
+  const id = pageId(), f = document.activeElement, fp = f && f.dataset ? (f.dataset.p || f.dataset.arr) : null, fk = f && f.dataset ? (f.dataset.key || f.value) : null;
+  document.title = `Meltshop Scheduler · ${PAGES.find(p => p.id === id).label}`;
+  $('tabs').innerHTML = PAGES.map(p => `<a href="#${p.id}"${p.id === id ? ' aria-current="page"' : ''}>${esc(p.label)}</a>`).join('');
+  $('page').innerHTML = pages[id]();
+  const w = validate(cfg); $('warns').innerHTML = w.map(esc).join('<br>');
+  if (fp){ const el = [...$('page').querySelectorAll('[data-p],[data-arr]')].find(e => (e.dataset.p || e.dataset.arr) === fp && (e.dataset.key ? e.dataset.key === fk : (e.dataset.arr ? e.value === fk : true))); if (el) el.focus(); }
+  updateStatus();
+}
+function updateStatus(){
+  const dirty = JSON.stringify(cfg) !== savedJson;
+  $('status').textContent = note || (dirty ? 'unsaved changes' : 'saved in this browser');
+  $('status').classList.toggle('dirty', dirty && !note);
+  $('share').value = location.href.replace(/config\.html.*$/, 'index.html') + '?cfg=' + encodeConfig(cfg);
+  $('back').href = 'index.html' + location.search;
+}
+function commit(msg){ cfg = sanitize(cfg); note = msg || ''; setTimeout(render, 0); }
+
+// ---------- renames keep references consistent ----------
+function remapTph(fn){ const t = {}; for (const [k, v] of Object.entries(cfg.tph)){ const [m, g, l] = k.split('|'); const r = fn(m, g, Number(l)); t[tphKey(r[0], r[1], r[2])] = v; } cfg.tph = t; }
+function rename(path, value){
+  let m;
+  if ((m = /^grades\.(\d+)\.code$/.exec(path))){ const old = cfg.grades[+m[1]].code; if (old === value) return true; if (grades().includes(value)) return false;
+    cfg.orders.forEach(o => { if (o.grade === old) o.grade = value; }); remapTph((mo, g, l) => [mo, g === old ? value : g, l]); }
+  else if ((m = /^molds\.(\d+)\.name$/.exec(path))){ const old = cfg.molds[+m[1]].name; if (old === value) return true; if (molds().includes(value)) return false;
+    cfg.orders.forEach(o => { if (o.mold === old) o.mold = value; });
+    cfg.plant.cc.forEach(c => { c.molds = c.molds.map(x => x === old ? value : x); if (c.initialMold === old) c.initialMold = value; });
+    remapTph((mo, g, l) => [mo === old ? value : mo, g, l]); }
+  else if ((m = /^lengths\.(\d+)$/.exec(path))){ const old = cfg.lengths[+m[1]], v = Number(value); if (old === v) return true; if (cfg.lengths.includes(v)) return false;
+    cfg.orders.forEach(o => { if (o.length === old) o.length = v; }); remapTph((mo, g, l) => [mo, g, l === old ? v : l]); }
+  else if ((m = /^plant\.(\w+)\.(\d+)\.name$/.exec(path))){ const old = cfg.plant[m[1]][+m[2]].name; if (old === value) return true;
+    if (LINE_TYPES.some(L => cfg.plant[L.key].some(x => x.name === value))) return false;
+    cfg.sim.downtime.forEach(d => { if (d.line === old) d.line = value; }); }
+  return true;
+}
+
+// ---------- events ----------
+const form = $('page');
+form.addEventListener('submit', ev => ev.preventDefault());
+form.addEventListener('input', () => { note = ''; $('status').textContent = 'editing…'; });
+form.addEventListener('change', ev => {
+  const el = ev.target;
+  if (el.dataset.arr){ const arr = getPath(cfg, el.dataset.arr); const v = el.value;
+    if (el.checked){ if (!arr.includes(v)) arr.push(v); } else { if (arr.length <= 1){ el.checked = true; note = 'a caster needs at least one mold'; updateStatus(); return; } arr.splice(arr.indexOf(v), 1); }
+    return commit(); }
+  const p = el.dataset.p, t = el.dataset.t; if (!p) return;
+  let v = el.value;
+  if (t === 'tph'){ const n = Number(v); if (v === '' || !Number.isFinite(n) || n <= 0) delete cfg.tph[el.dataset.key]; else cfg.tph[el.dataset.key] = n; return commit(); }
+  if (t === 'num' || t === 'int'){ if (v === '') return commit(); v = Number(v); }
+  else if (t === 'nint') v = v === '' ? null : Number(v);
+  else if (t === 'time'){ if (!validTime(v)) return commit(); if (p === 'sim.startMin') v = timeToMin(v); }
+  else v = String(v).trim();
+  if (!rename(p, v)){ note = `“${v}” is already used`; return commit(note); }
+  setPath(cfg, p, v);
+  commit();
+});
+function uniqueName(prefix, taken){ let i = 1; while (taken.includes(`${prefix} ${i}`)) i++; return `${prefix} ${i}`; }
+form.addEventListener('click', ev => {
+  const b = ev.target.closest('button[data-act]'); if (!b) return;
+  const list = getPath(cfg, b.dataset.list), i = b.dataset.i != null ? +b.dataset.i : null, act = b.dataset.act;
+  if (act === 'del') list.splice(i, 1);
+  else if (act === 'up' && i > 0) [list[i - 1], list[i]] = [list[i], list[i - 1]];
+  else if (act === 'down' && i < list.length - 1) [list[i + 1], list[i]] = [list[i], list[i + 1]];
+  else if (act === 'add'){
+    const L = LINE_TYPES.find(x => `plant.${x.key}` === b.dataset.list);
+    if (L){ const name = uniqueName(L.prefix, LINE_TYPES.flatMap(x => cfg.plant[x.key].map(y => y.name)));
+      list.push(L.type === 'CC' ? { name, molds:[cfg.molds[0].name], initialMold:cfg.molds[0].name } : { name }); }
+    else if (b.dataset.list === 'grades') list.push({ code:uniqueName('GRADE', grades()), group:cfg.grades[cfg.grades.length - 1].group, lfMin:35 });
+    else if (b.dataset.list === 'molds') list.push({ name:uniqueName('MOLD', molds()), coldStart:25, baseTph:150 });
+    else if (b.dataset.list === 'lengths') list.push(Math.min(50, Math.max(...cfg.lengths) + 1));
+    else if (b.dataset.list === 'orders'){ const ids = cfg.orders.map(o => o.id); let n = 101 + cfg.orders.length; while (ids.includes('ORD-' + n)) n++;
+      const castable = molds().find(m => cfg.plant.cc.some(c => c.molds.includes(m))) || cfg.molds[0].name;
+      list.push({ id:'ORD-' + n, grade:cfg.grades[0].code, mold:castable, length:cfg.lengths[cfg.lengths.length - 1], heats:4, buckets:null }); }
+    else if (b.dataset.list === 'sim.downtime') list.push({ line:cfg.plant.cc[0].name, at:'12:00', dur:60 });
+  }
+  commit();
+});
+window.addEventListener('hashchange', () => { note = ''; render(); window.scrollTo(0, 0); });
+function save(){ const s = JSON.stringify(cfg); try { localStorage.setItem(STORE_KEY, s); savedJson = s; note = 'saved in this browser'; } catch (e) { note = 'could not save in this browser; use the link'; } updateStatus(); return note === 'saved in this browser'; }
+$('btn-save').onclick = save;
+$('btn-open').onclick = () => { if (save()) location.href = 'index.html'; else location.href = 'index.html?cfg=' + encodeConfig(cfg); };
+$('btn-reset').onclick = () => { if (!confirm('Replace the whole configuration with the defaults? Nothing is saved until you press Save.')) return; cfg = defaults(); note = 'defaults loaded · not saved yet'; render(); };
+$('btn-export').onclick = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(cfg, null, 2)], { type:'application/json' })); a.download = 'meltshop-config.json'; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
+$('file').onchange = ev => { const f = ev.target.files[0]; if (!f) return; const r = new FileReader();
+  r.onload = () => { try { cfg = sanitize(JSON.parse(r.result)); note = `imported ${f.name} · not saved yet`; } catch (e) { note = 'that file is not a valid configuration'; } ev.target.value = ''; render(); };
+  r.readAsText(f); };
+$('btn-copy').onclick = async () => { try { await navigator.clipboard.writeText($('share').value); note = 'link copied'; } catch (e) { $('share').select(); note = 'select the link and copy it'; } updateStatus(); };
+render();
 })();
 </script>
 </body>

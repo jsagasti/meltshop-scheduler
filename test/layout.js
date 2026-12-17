@@ -1,15 +1,25 @@
 #!/usr/bin/env node
-/* Layout harness: opens every level on phone, tablet and desktop viewports with Playwright,
-   checks that the board, queue and controls fit and are usable, saves screenshots and scores 0-100.
-   Usage: node test/layout.js [--levels 1,3,6] [--no-shots] */
+/* Layout harness: opens the scheduler with a small, the default and a large plant on phone, tablet and desktop
+   viewports with Playwright, checks that the board, queue and controls fit and are usable, checks every
+   configuration page, saves screenshots and scores 0-100.
+   Usage: node test/layout.js [--plants small,default,large] [--no-shots] */
 const path = require('path');
 const fs = require('fs');
 const http = require('http');
 const { chromium } = require('playwright');
+const { encodeConfig, defaults } = require(path.join(__dirname, '..', 'model.js'));
 
 const ROOT = path.join(__dirname, '..');
 const args = process.argv.slice(2);
-const levels = (args.includes('--levels') ? args[args.indexOf('--levels') + 1] : '1,2,3,4,5,6').split(',').map(Number);
+const line = (prefix, n) => Array.from({ length:n }, (_, i) => ({ name:`${prefix} ${i + 1}` }));
+const PLANTS = {
+  small: { plant:{ scrap:line('SCRAP', 1), eaf:line('EAF', 1), lf:line('LF', 1), cc:[{ name:'CC 1', molds:['130', '150'], initialMold:'130' }] }, sim:{ downtime:[] } },
+  default: {},
+  large: { plant:{ scrap:line('SCRAP', 3), eaf:line('EAF', 3), lf:line('LF', 3), cc:[{ name:'CC 1', molds:['100', '130'], initialMold:'130' }, { name:'CC 2', molds:['130', '150'], initialMold:'150' }, { name:'CC 3', molds:['150', '160'], initialMold:'160' }] } },
+};
+const plants = (args.includes('--plants') ? args[args.indexOf('--plants') + 1] : Object.keys(PLANTS).join(',')).split(',').filter(p => PLANTS[p]);
+const cfgParam = name => encodeConfig(Object.assign(defaults(), PLANTS[name]));
+const CONFIG_PAGES = ['plant', 'products', 'rates', 'times', 'orders', 'sim'];
 const shots = !args.includes('--no-shots');
 const DEVICES = [
   { name:'phone-390', w:390, h:844, kind:'phone', touch:true },
@@ -44,9 +54,19 @@ async function launch(){
     const ctx = await browser.newContext({ viewport:{ width:dev.w, height:dev.h }, hasTouch:dev.touch, deviceScaleFactor:1 });
     const page = await ctx.newPage();
     const errors = []; page.on('pageerror', e => errors.push(String(e.message || e)));
-    for (const lvl of levels){
-      await page.goto(`http://127.0.0.1:${port}/index.html?level=${lvl}`, { waitUntil:'load' });
-      await page.waitForFunction(() => window.game && window.game.model);
+    // configuration pages: no horizontal page scroll (wide tables scroll inside their own box), no errors
+    for (const cp of CONFIG_PAGES){
+      await page.goto(`http://127.0.0.1:${port}/config.html#${cp}`, { waitUntil:'load' });
+      const c = await page.evaluate(() => ({ scrollW: document.documentElement.scrollWidth, innerW: innerWidth, inputs: document.querySelectorAll('#page input, #page select').length }));
+      const checks = { noHorizontalScroll: c.scrollW <= c.innerW + 1, hasFields: c.inputs > 0, noErrors: errors.length === 0 };
+      const passed = Object.values(checks).filter(Boolean).length, total = Object.keys(checks).length, score = Math.round(passed / total * 100);
+      report.results.push({ page:'config#' + cp, device:dev.name, kind:dev.kind, score, checks, measures:c, errors:errors.splice(0) });
+      const failed = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
+      console.log(`config#${cp.padEnd(9)} ${dev.name.padEnd(13)} ${String(score).padStart(3)}%  ${failed.length ? 'FAIL: ' + failed.join(', ') : 'ok'}`);
+    }
+    for (const plant of plants){
+      await page.goto(`http://127.0.0.1:${port}/index.html?cfg=${cfgParam(plant)}`, { waitUntil:'load' });
+      await page.waitForFunction(() => window.sched && window.sched.model);
       // splash: no element may scroll inside itself (the page itself may scroll on small screens)
       const splash = await page.evaluate(() => {
         const inner = [...document.querySelectorAll('body *')].filter(e => { const cs = getComputedStyle(e);
@@ -54,15 +74,15 @@ async function launch(){
         const btn = document.getElementById('btn-start') || [...document.querySelectorAll('#modal button')].pop();
         return { innerScrollers: inner.map(e => e.id || e.tagName), startW: btn ? btn.getBoundingClientRect().width : 0 };
       });
-      // play a bit with the smart bot so the board has content, then measure
-      await page.evaluate(() => { game.start(); game.pause(); game.bot('smart', 150); });
+      // plan and run a bit with the auto-fill helper so the board has content, then measure
+      await page.evaluate(() => { sched.start(); sched.pause(); sched.autoFill(150); });
       await page.waitForTimeout(150);
       const m = await page.evaluate(() => {
         const q = document.getElementById('queue'), board = document.getElementById('board'), stats = document.querySelector('.stats');
         const cards = [...document.querySelectorAll('#cards .card')], tools = [...document.querySelectorAll('#tools .card')];
         const inView = el => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0 && r.right <= innerWidth + 1 && r.left >= -1; };
-        const lay = game.layout();
-        const ccDur = game.cfg.ccDur130, minPieceW = ccDur * lay.pxPerMin;
+        const lay = sched.layout(), mm = sched.model;
+        const ccDur = Math.min(...mm.heats.concat(mm.backlog).map(h => h.stages.CC.nomDur)), minPieceW = ccDur * lay.pxPerMin;
         const pause = document.getElementById('btn-pause').getBoundingClientRect();
         const smallest = Math.min(...cards.map(c => c.getBoundingClientRect().width));
         return {
@@ -81,7 +101,7 @@ async function launch(){
         piecesReadable: m.minPieceW >= 40,
         rowsTouchable: !dev.touch || m.rowH >= 44,
         allCardsVisible: m.cardsVisible === m.cards,
-        toolsVisible: m.toolsVisible === 2,
+        toolsVisible: m.toolsVisible === 3,
         cardsWideEnough: m.smallestCard >= 150,
         pauseTouchable: !dev.touch || (m.pauseH >= 32 && m.pauseW >= 60),
         queuePlacement: dev.kind === 'desktop' ? (m.rows <= 5 ? m.queueBelow : !m.queueBelow) : true,
@@ -93,11 +113,11 @@ async function launch(){
       m.splash = splash;
       const passed = Object.values(checks).filter(Boolean).length, total = Object.keys(checks).length;
       const score = Math.round(passed / total * 100);
-      const shot = shots ? path.join(outDir, `L${lvl}-${dev.name}.png`) : null;
+      const shot = shots ? path.join(outDir, `${plant}-${dev.name}.png`) : null;
       if (shots) await page.screenshot({ path: shot, fullPage:false });
-      report.results.push({ level:lvl, device:dev.name, kind:dev.kind, score, checks, measures:m, errors:errors.splice(0), shot: shot && path.relative(ROOT, shot) });
+      report.results.push({ page:'plant ' + plant, device:dev.name, kind:dev.kind, score, checks, measures:m, errors:errors.splice(0), shot: shot && path.relative(ROOT, shot) });
       const failed = Object.entries(checks).filter(([, v]) => !v).map(([k]) => k);
-      console.log(`L${lvl} ${dev.name.padEnd(13)} ${String(score).padStart(3)}%  ${failed.length ? 'FAIL: ' + failed.join(', ') : 'ok'}`);
+      console.log(`plant ${plant.padEnd(10)} ${dev.name.padEnd(13)} ${String(score).padStart(3)}%  ${failed.length ? 'FAIL: ' + failed.join(', ') : 'ok'}`);
     }
     await ctx.close();
   }
