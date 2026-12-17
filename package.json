@@ -1,0 +1,22 @@
+{
+  "name": "meltshop-scheduler",
+  "version": "1.0.0",
+  "description": "",
+  "main": "game.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "test": "node test/playability.js",
+    "test:calibrate": "node test/playability.js --calibrate",
+    "test:layout": "node test/layout.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "playwright": "^1.63.0"
+  },
+  "private": true
+}

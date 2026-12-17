@@ -1,0 +1,268 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" width="1280" height="720" font-family="'IBM Plex Mono', Consolas, 'Courier New', monospace" font-size="12">
+  <defs>
+    <pattern id="hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="8" height="8" fill="#1E242B"/>
+      <line x1="0" y1="0" x2="0" y2="8" stroke="#3A4552" stroke-width="3"/>
+    </pattern>
+    <marker id="arrowL" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto">
+      <path d="M10 0 L0 5 L10 10 z" fill="#F26B1D"/>
+    </marker>
+  </defs>
+
+  <!-- fondo -->
+  <rect width="1280" height="720" fill="#12161B"/>
+
+  <!-- ===== HEADER ===== -->
+  <text x="24" y="30" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif" font-size="18" font-weight="700" fill="#E8EDF2" letter-spacing="2">MELTSHOP SCHEDULER</text>
+  <text x="270" y="30" fill="#7D8896">Turno A · 06:00–14:00</text>
+  <text x="1256" y="30" text-anchor="end" fill="#E8EDF2" font-size="14">PUNTAJE <tspan font-weight="700" fill="#F26B1D">12 480</tspan></text>
+  <text x="1010" y="30" text-anchor="end" fill="#7D8896">Secuencia CC1: <tspan fill="#E8EDF2">7 coladas</tspan></text>
+
+  <!-- ===== EJE DE TIEMPO ===== -->
+  <g fill="#7D8896" text-anchor="middle">
+    <text x="153" y="66">-2 h</text>
+    <text x="273" y="66">-1 h</text>
+    <text x="513" y="66">+1 h</text>
+    <text x="633" y="66">+2 h</text>
+    <text x="753" y="66">+3 h</text>
+    <text x="873" y="66">+4 h</text>
+    <text x="993" y="66">+5 h</text>
+  </g>
+  <text x="160" y="82" fill="#5B6672" font-size="10" letter-spacing="1">PASADO · lo que ocurrió</text>
+  <text x="560" y="82" fill="#5B6672" font-size="10" letter-spacing="1">FUTURO · lo que está programado</text>
+
+  <!-- ===== ÁREA GANTT ===== -->
+  <!-- tercio izquierdo: pasado -->
+  <rect x="90" y="84" width="303" height="384" fill="#1A1F26"/>
+  <!-- dos tercios: futuro -->
+  <rect x="393" y="84" width="607" height="384" fill="#14191F"/>
+  <!-- grilla horaria -->
+  <g stroke="#242C36" stroke-width="1">
+    <line x1="153" y1="84" x2="153" y2="468"/>
+    <line x1="273" y1="84" x2="273" y2="468"/>
+    <line x1="513" y1="84" x2="513" y2="468"/>
+    <line x1="633" y1="84" x2="633" y2="468"/>
+    <line x1="753" y1="84" x2="753" y2="468"/>
+    <line x1="873" y1="84" x2="873" y2="468"/>
+    <line x1="993" y1="84" x2="993" y2="468"/>
+  </g>
+  <!-- separadores de filas -->
+  <g stroke="#242C36" stroke-width="1">
+    <line x1="24" y1="148" x2="1000" y2="148"/>
+    <line x1="24" y1="212" x2="1000" y2="212"/>
+    <line x1="24" y1="276" x2="1000" y2="276"/>
+    <line x1="24" y1="340" x2="1000" y2="340"/>
+    <line x1="24" y1="404" x2="1000" y2="404"/>
+    <line x1="24" y1="468" x2="1000" y2="468"/>
+  </g>
+  <!-- etiquetas de filas -->
+  <g fill="#C9D1D9" font-size="13" font-weight="700">
+    <text x="24" y="120">EAF 1</text>
+    <text x="24" y="184">EAF 2</text>
+    <text x="24" y="248">LF 1</text>
+    <text x="24" y="312">LF 2</text>
+    <text x="24" y="376">CC 1</text>
+    <text x="24" y="440">CC 2</text>
+  </g>
+
+  <!-- ===== PASADO (atenuado) ===== -->
+  <g opacity="0.5">
+    <!-- H103: EAF1 (recortada) / LF1 / CC1 -->
+    <rect x="90" y="96" width="23" height="40" fill="#4F8BEB"/>
+    <rect x="133" y="224" width="90" height="40" rx="3" fill="#4F8BEB"/>
+    <rect x="243" y="352" width="100" height="40" rx="3" fill="#4F8BEB"/>
+    <!-- H104: EAF2 / LF2 -->
+    <rect x="103" y="160" width="110" height="40" rx="3" fill="#E3A72F"/>
+    <rect x="233" y="288" width="90" height="40" rx="3" fill="#E3A72F"/>
+    <!-- H102: LF2 recortada / CC1 -->
+    <rect x="90" y="288" width="33" height="40" fill="#C46FD9"/>
+    <rect x="143" y="352" width="100" height="40" rx="3" fill="#C46FD9"/>
+    <!-- H101: CC1 recortada -->
+    <rect x="90" y="352" width="53" height="40" fill="#35B8A0"/>
+    <!-- H105 EAF1: ya terminó -->
+    <rect x="203" y="96" width="110" height="40" rx="3" fill="#4F8BEB"/>
+    <!-- H106 EAF2: en proceso, parte transcurrida -->
+    <rect x="303" y="160" width="90" height="40" fill="#C46FD9"/>
+    <!-- H105 LF1: en proceso, parte transcurrida -->
+    <rect x="333" y="224" width="60" height="40" fill="#4F8BEB"/>
+  </g>
+  <g fill="#E8EDF2" font-size="11" font-weight="700" text-anchor="middle">
+    <text x="178" y="249">H103 ✓</text>
+    <text x="293" y="377">H103 ✓</text>
+    <text x="158" y="185">H104 ✓</text>
+    <text x="278" y="313">H104 ✓</text>
+    <text x="193" y="377">H102 ✓</text>
+    <text x="116" y="377">H101</text>
+    <text x="258" y="121">H105 ✓</text>
+  </g>
+  <!-- H104 en CC1: colando ahora, 50 % -->
+  <rect x="343" y="352" width="100" height="40" rx="3" fill="#E3A72F" opacity="0.5"/>
+  <rect x="343" y="352" width="50" height="40" fill="#E3A72F"/>
+  <text x="393" y="377" text-anchor="middle" fill="#E8EDF2" font-size="11" font-weight="700">H104 ▶</text>
+
+  <!-- ===== FUTURO (programado) ===== -->
+  <!-- H105: resto del LF1 + CC1 -->
+  <rect x="393" y="224" width="30" height="40" fill="#4F8BEB"/>
+  <text x="378" y="249" text-anchor="middle" fill="#E8EDF2" font-size="11" font-weight="700">H105</text>
+  <rect x="443" y="352" width="100" height="40" rx="3" fill="#4F8BEB"/>
+  <text x="493" y="377" text-anchor="middle" fill="#12161B" font-size="11" font-weight="700">H105</text>
+  <!-- H106: resto del EAF2 + LF2 + CC1 -->
+  <rect x="393" y="160" width="20" height="40" fill="#C46FD9"/>
+  <text x="358" y="185" text-anchor="middle" fill="#E8EDF2" font-size="11" font-weight="700">H106</text>
+  <rect x="433" y="288" width="90" height="40" rx="3" fill="#C46FD9"/>
+  <text x="478" y="313" text-anchor="middle" fill="#12161B" font-size="11" font-weight="700">H106</text>
+  <rect x="543" y="352" width="100" height="40" rx="3" fill="#C46FD9"/>
+  <text x="593" y="377" text-anchor="middle" fill="#12161B" font-size="11" font-weight="700">H106</text>
+  <!-- H107 -->
+  <rect x="403" y="96" width="110" height="40" rx="3" fill="#E3A72F"/>
+  <text x="458" y="121" text-anchor="middle" fill="#12161B" font-size="11" font-weight="700">H107</text>
+  <rect x="533" y="224" width="90" height="40" rx="3" fill="#E3A72F"/>
+  <text x="578" y="249" text-anchor="middle" fill="#12161B" font-size="11" font-weight="700">H107</text>
+  <rect x="643" y="352" width="100" height="40" rx="3" fill="#E3A72F"/>
+  <text x="693" y="377" text-anchor="middle" fill="#12161B" font-size="11" font-weight="700">H107</text>
+
+  <!-- CC2: parada de mantenimiento -->
+  <rect x="393" y="416" width="240" height="40" rx="3" fill="url(#hatch)" stroke="#3A4552"/>
+  <text x="513" y="441" text-anchor="middle" fill="#7D8896" font-size="11">MANTENIMIENTO · CC2</text>
+  <text x="820" y="441" text-anchor="middle" fill="#3A4552" font-size="11">libre</text>
+
+  <!-- ===== PIEZA ACTIVA H108 (recién soltada en LF1) ===== -->
+  <!-- posiciones finales tras deslizar: contorno tenue -->
+  <g fill="none" stroke="#F26B1D" stroke-width="1" opacity="0.35">
+    <rect x="513" y="96" width="110" height="40" rx="3"/>
+    <rect x="633" y="224" width="90" height="40" rx="3"/>
+    <rect x="743" y="352" width="100" height="40" rx="3"/>
+  </g>
+  <!-- auto-colocado en EAF1 (fantasma) -->
+  <rect x="604" y="96" width="110" height="40" rx="3" fill="#F26B1D" fill-opacity="0.25" stroke="#F26B1D" stroke-dasharray="4 3"/>
+  <text x="659" y="121" text-anchor="middle" fill="#F26B1D" font-size="11" font-weight="700">H108 auto</text>
+  <!-- soltado por el jugador en LF1 -->
+  <rect x="724" y="224" width="90" height="40" rx="3" fill="#F26B1D" stroke="#FFD3B8" stroke-width="2"/>
+  <text x="769" y="249" text-anchor="middle" fill="#12161B" font-size="11" font-weight="700">H108</text>
+  <!-- auto-colocado en CC1 (fantasma) -->
+  <rect x="834" y="352" width="100" height="40" rx="3" fill="#F26B1D" fill-opacity="0.25" stroke="#F26B1D" stroke-dasharray="4 3"/>
+  <text x="884" y="377" text-anchor="middle" fill="#F26B1D" font-size="11" font-weight="700">H108 auto</text>
+  <!-- ligaduras EAF→LF→CC de la misma colada -->
+  <g stroke="#F26B1D" stroke-width="1" stroke-dasharray="2 3" fill="none">
+    <path d="M714 136 L724 224"/>
+    <path d="M814 264 L834 352"/>
+  </g>
+  <!-- flecha de deslizamiento hasta chocar -->
+  <line x1="830" y1="408" x2="750" y2="408" stroke="#F26B1D" stroke-width="2" marker-end="url(#arrowL)"/>
+  <text x="840" y="412" fill="#F26B1D" font-size="10">desliza hasta chocar con H107</text>
+  <!-- cursor del jugador -->
+  <path d="M800 236 L800 262 L806 256 L811 266 L815 264 L810 254 L818 254 Z" fill="#FFFFFF" stroke="#12161B" stroke-width="1"/>
+
+  <!-- ===== LÍNEA AHORA ===== -->
+  <line x1="393" y1="56" x2="393" y2="468" stroke="#F26B1D" stroke-width="2"/>
+  <path d="M385 52 L401 52 L393 62 Z" fill="#F26B1D"/>
+  <text x="393" y="48" text-anchor="middle" fill="#F26B1D" font-size="11" font-weight="700" letter-spacing="1">AHORA 08:42</text>
+
+  <!-- ===== COLA DE COLADAS (derecha) ===== -->
+  <rect x="1016" y="56" width="240" height="412" rx="4" fill="#1A1F26" stroke="#242C36"/>
+  <text x="1030" y="78" fill="#C9D1D9" font-size="11" font-weight="700" letter-spacing="1.5">COLA DE COLADAS</text>
+  <text x="1242" y="78" text-anchor="end" fill="#7D8896" font-size="10">4 pendientes</text>
+
+  <!-- tarjeta H109 -->
+  <g>
+    <rect x="1030" y="92" width="212" height="82" rx="4" fill="#12161B" stroke="#4F8BEB"/>
+    <rect x="1030" y="92" width="4" height="82" fill="#4F8BEB"/>
+    <text x="1044" y="112" fill="#E8EDF2" font-size="13" font-weight="700">H109</text>
+    <text x="1230" y="112" text-anchor="end" fill="#7D8896" font-size="11">140 t</text>
+    <text x="1044" y="130" fill="#C9D1D9" font-size="11">SAE 1008 · palanquilla</text>
+    <rect x="1044" y="142" width="66" height="10" fill="#4F8BEB" opacity="0.5"/>
+    <rect x="1114" y="142" width="54" height="10" fill="#4F8BEB" opacity="0.75"/>
+    <rect x="1172" y="142" width="58" height="10" fill="#4F8BEB"/>
+    <text x="1044" y="164" fill="#7D8896" font-size="10">EAF 55 min · LF 45 min · CC 50 min</text>
+  </g>
+  <!-- tarjeta H110 -->
+  <g>
+    <rect x="1030" y="184" width="212" height="82" rx="4" fill="#12161B" stroke="#E3A72F"/>
+    <rect x="1030" y="184" width="4" height="82" fill="#E3A72F"/>
+    <text x="1044" y="204" fill="#E8EDF2" font-size="13" font-weight="700">H110</text>
+    <text x="1230" y="204" text-anchor="end" fill="#7D8896" font-size="11">145 t</text>
+    <text x="1044" y="222" fill="#C9D1D9" font-size="11">SAE 1045 · redondo</text>
+    <rect x="1044" y="234" width="72" height="10" fill="#E3A72F" opacity="0.5"/>
+    <rect x="1120" y="234" width="60" height="10" fill="#E3A72F" opacity="0.75"/>
+    <rect x="1184" y="234" width="46" height="10" fill="#E3A72F"/>
+    <text x="1044" y="256" fill="#7D8896" font-size="10">EAF 60 min · LF 50 min · CC 45 min</text>
+  </g>
+  <!-- tarjeta H111 -->
+  <g>
+    <rect x="1030" y="276" width="212" height="82" rx="4" fill="#12161B" stroke="#C46FD9"/>
+    <rect x="1030" y="276" width="4" height="82" fill="#C46FD9"/>
+    <text x="1044" y="296" fill="#E8EDF2" font-size="13" font-weight="700">H111</text>
+    <text x="1230" y="296" text-anchor="end" fill="#7D8896" font-size="11">140 t</text>
+    <text x="1044" y="314" fill="#C9D1D9" font-size="11">42CrMo4 · aleado</text>
+    <rect x="1044" y="326" width="66" height="10" fill="#C46FD9" opacity="0.5"/>
+    <rect x="1114" y="326" width="78" height="10" fill="#C46FD9" opacity="0.75"/>
+    <rect x="1196" y="326" width="34" height="10" fill="#C46FD9"/>
+    <text x="1044" y="348" fill="#7D8896" font-size="10">EAF 55 min · LF 65 min · CC 50 min</text>
+  </g>
+  <!-- tarjeta H112 -->
+  <g>
+    <rect x="1030" y="368" width="212" height="82" rx="4" fill="#12161B" stroke="#35B8A0"/>
+    <rect x="1030" y="368" width="4" height="82" fill="#35B8A0"/>
+    <text x="1044" y="388" fill="#E8EDF2" font-size="13" font-weight="700">H112</text>
+    <text x="1230" y="388" text-anchor="end" fill="#7D8896" font-size="11">138 t</text>
+    <text x="1044" y="406" fill="#C9D1D9" font-size="11">SAE 1008 · palanquilla</text>
+    <rect x="1044" y="418" width="66" height="10" fill="#35B8A0" opacity="0.5"/>
+    <rect x="1114" y="418" width="54" height="10" fill="#35B8A0" opacity="0.75"/>
+    <rect x="1172" y="418" width="58" height="10" fill="#35B8A0"/>
+    <text x="1044" y="440" fill="#7D8896" font-size="10">EAF 55 min · LF 45 min · CC 50 min</text>
+  </g>
+  <text x="1136" y="462" text-anchor="middle" fill="#5B6672" font-size="10">arrastrá una tarjeta a EAF · LF · CC</text>
+
+  <!-- ===== PANELES INFERIORES ===== -->
+  <!-- Leyenda -->
+  <rect x="24" y="490" width="396" height="210" rx="4" fill="#1A1F26" stroke="#242C36"/>
+  <text x="38" y="512" fill="#C9D1D9" font-size="11" font-weight="700" letter-spacing="1.5">LEYENDA</text>
+  <rect x="38" y="528" width="40" height="16" rx="2" fill="#4F8BEB" opacity="0.5"/>
+  <text x="88" y="540" fill="#C9D1D9">pasado · ya ocurrió (atenuado)</text>
+  <rect x="38" y="554" width="40" height="16" rx="2" fill="#4F8BEB"/>
+  <text x="88" y="566" fill="#C9D1D9">futuro · programado</text>
+  <rect x="38" y="580" width="40" height="16" rx="2" fill="#F26B1D" stroke="#FFD3B8" stroke-width="2"/>
+  <text x="88" y="592" fill="#C9D1D9">pieza en mano (donde la soltó el jugador)</text>
+  <rect x="38" y="606" width="40" height="16" rx="2" fill="#F26B1D" fill-opacity="0.25" stroke="#F26B1D" stroke-dasharray="4 3"/>
+  <text x="88" y="618" fill="#C9D1D9">auto-colocada en las otras dos etapas</text>
+  <rect x="38" y="632" width="40" height="16" rx="2" fill="url(#hatch)" stroke="#3A4552"/>
+  <text x="88" y="644" fill="#C9D1D9">equipo no disponible</text>
+  <line x1="58" y1="658" x2="58" y2="676" stroke="#F26B1D" stroke-width="2"/>
+  <text x="88" y="671" fill="#C9D1D9">AHORA · el tablero scrollea hacia la izquierda</text>
+  <text x="38" y="694" fill="#5B6672" font-size="10">color de la pieza = grado de acero</text>
+
+  <!-- Mecánica -->
+  <rect x="436" y="490" width="420" height="210" rx="4" fill="#1A1F26" stroke="#242C36"/>
+  <text x="450" y="512" fill="#C9D1D9" font-size="11" font-weight="700" letter-spacing="1.5">MECÁNICA · UNA COLADA = TRES PIEZAS</text>
+  <g fill="#C9D1D9">
+    <text x="450" y="540"><tspan fill="#F26B1D" font-weight="700">1</tspan>  Tomás una tarjeta de la cola.</text>
+    <text x="450" y="562"><tspan fill="#F26B1D" font-weight="700">2</tspan>  La soltás en EAF, LF o CC.</text>
+    <text x="450" y="584"><tspan fill="#F26B1D" font-weight="700">3</tspan>  Las otras dos etapas se auto-colocan:</text>
+    <text x="474" y="602" fill="#7D8896" font-size="11">EAF termina antes del LF · CC arranca después del LF</text>
+    <text x="450" y="626"><tspan fill="#F26B1D" font-weight="700">4</tspan>  Las tres piezas deslizan a la izquierda</text>
+    <text x="474" y="644" fill="#7D8896" font-size="11">hasta que alguna choca con una pieza existente.</text>
+    <text x="450" y="668"><tspan fill="#F26B1D" font-weight="700">5</tspan>  Podés moverlas ◂ ▸ o cambiarlas de equipo.</text>
+    <text x="450" y="690" fill="#5B6672" font-size="10">Reglas de cumplimiento al cruzar AHORA: a discutir.</text>
+  </g>
+
+  <!-- KPIs -->
+  <rect x="872" y="490" width="384" height="210" rx="4" fill="#1A1F26" stroke="#242C36"/>
+  <text x="886" y="512" fill="#C9D1D9" font-size="11" font-weight="700" letter-spacing="1.5">ESTADO DEL TURNO</text>
+  <g fill="#7D8896" font-size="10" letter-spacing="1">
+    <text x="886" y="540">COLADAS</text>
+    <text x="1010" y="540">TONELADAS</text>
+    <text x="1134" y="540">RETRASO</text>
+    <text x="886" y="612">SEC. CC1</text>
+    <text x="1010" y="612">CC2</text>
+    <text x="1134" y="612">EN COLA</text>
+  </g>
+  <g fill="#E8EDF2" font-size="26" font-weight="700" font-family="'IBM Plex Sans', 'Segoe UI', Arial, sans-serif">
+    <text x="886" y="574">4</text>
+    <text x="1010" y="574">560 t</text>
+    <text x="1134" y="574" fill="#E3A72F">+6 min</text>
+    <text x="886" y="646">7</text>
+    <text x="1010" y="646" fill="#7D8896">mant.</text>
+    <text x="1134" y="646">4</text>
+  </g>
+  <text x="886" y="686" fill="#5B6672" font-size="10">Puntos: secuencia continua, sin esperas de cuchara, sin roturas.</text>
+</svg>

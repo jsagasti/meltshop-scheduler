@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meltshop Scheduler · Parameters</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;700&display=swap">
+<style>
+  :root{ --bg:#0C0F13; --panel:#1A1F26; --panel2:#12161B; --line:#242C36; --line2:#3A4552; --ink:#E8EDF2; --ink2:#C9D1D9; --mute:#7D8896; --mute2:#5B6672; --hot:#F26B1D; --hot2:#FFD3B8; --warn:#E3A72F;
+    --mono:"IBM Plex Mono",Consolas,"Courier New",monospace; --sans:"IBM Plex Sans","Segoe UI",Arial,sans-serif; }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink2);font-family:var(--sans);margin:0;padding-block:12px 40px;padding-inline:16px}
+  #app{max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+  header h1{font-family:var(--sans);font-size:17px;font-weight:700;letter-spacing:2px;color:var(--ink);margin:0}
+  header .sub{color:var(--mute)}
+  header a{color:var(--mute);margin-left:auto}
+  p.lead{margin:0;max-width:65ch;line-height:1.5;font-size:14px}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:var(--bg);padding-block:10px;z-index:2;border-bottom:1px solid var(--line)}
+  button{background:var(--panel);border:1px solid var(--line2);color:var(--ink2);font:12px var(--mono);padding:8px 14px;border-radius:3px;cursor:pointer;letter-spacing:.5px}
+  button.primary{background:var(--hot);border-color:var(--hot);color:#12161B;font-weight:700}
+  button:hover{border-color:var(--hot2)} button:focus-visible{outline:2px solid var(--hot2);outline-offset:1px}
+  .status{font:11px var(--mono);color:var(--mute);margin-left:auto}
+  fieldset{border:1px solid var(--line);border-radius:4px;background:var(--panel);padding:6px 14px 12px;margin:0}
+  legend{font:700 11px var(--mono);letter-spacing:1.5px;color:var(--ink2);padding:0 6px}
+  .row{display:grid;grid-template-columns:minmax(180px,1.4fr) 120px 1fr;gap:6px 14px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+  .row:last-child{border-bottom:0}
+  .row label{font-size:13px;color:var(--ink)}
+  .row .help{grid-column:1 / -1;font-size:11px;color:var(--mute);margin-top:-2px}
+  .row input{width:100%;background:var(--panel2);border:1px solid var(--line2);color:var(--ink);font:13px var(--mono);padding:6px 8px;border-radius:3px;text-align:right;font-variant-numeric:tabular-nums}
+  .row input:focus-visible{outline:2px solid var(--hot2);outline-offset:0;border-color:var(--hot)}
+  .row .unit{font:11px var(--mono);color:var(--mute)}
+  .row .unit .def{color:var(--mute2)}
+  .row.changed label{color:var(--warn)}
+  .link{display:flex;gap:8px;align-items:center;font:11px var(--mono);color:var(--mute)}
+  .link input{flex:1;background:var(--panel2);border:1px solid var(--line);color:var(--mute);font:11px var(--mono);padding:6px 8px;border-radius:3px;min-width:0}
+  table.levels{border-collapse:collapse;font:11px var(--mono);width:100%}
+  table.levels th,table.levels td{text-align:left;padding:5px 8px;border-bottom:1px solid var(--line)}
+  table.levels th{color:var(--mute);font-weight:400;letter-spacing:1px}
+  @media (max-width:640px){ .row{grid-template-columns:1fr 100px} .row .unit{grid-column:1 / -1} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header><h1>MELTSHOP SCHEDULER</h1><span class="sub">Parameters</span><a href="index.html">← back to the game</a></header>
+  <p class="lead">These numbers define the meltshop and its rules for every level. They are stored in this browser and picked up when a new shift starts. Values that differ from the defaults are highlighted.</p>
+  <div class="actions">
+    <button class="primary" id="btn-play">SAVE AND PLAY</button>
+    <button id="btn-save">Save</button>
+    <button id="btn-reset">Reset to defaults</button>
+    <span class="status" id="status"></span>
+  </div>
+  <form id="form"></form>
+  <fieldset><legend>LEVELS (fixed)</legend><div style="overflow-x:auto"><table class="levels" id="levels"></table></div></fieldset>
+  <div class="link"><span>link with these parameters</span><input id="share" readonly><button id="btn-copy">copy</button></div>
+</div>
+<script src="model.js"></script>
+<script>
+(function(){
+'use strict';
+const { PARAMS, LEVELS, defaults, sanitize } = Meltshop;
+const STORE_KEY = 'msched.cfg', DEF = defaults();
+const form = document.getElementById('form'), status = document.getElementById('status'), share = document.getElementById('share');
+function stored(){ try { return sanitize(JSON.parse(localStorage.getItem(STORE_KEY) || 'null') || {}); } catch (e) { return defaults(); } }
+function fmt(v){ return Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100); }
+function render(values){
+  const groups = [...new Set(PARAMS.map(p => p.group))];
+  form.innerHTML = groups.map(g => `<fieldset><legend>${g.toUpperCase()}</legend>${PARAMS.filter(p => p.group === g).map(p => `
+    <div class="row" data-key="${p.key}">
+      <label for="f-${p.key}">${p.label}</label>
+      <input id="f-${p.key}" name="${p.key}" type="number" min="${p.min}" max="${p.max}" step="${p.step || 1}" value="${fmt(values[p.key])}">
+      <span class="unit">${p.unit || ''} <span class="def">· default ${fmt(p.def)}</span></span>
+      ${p.help ? `<div class="help">${p.help}</div>` : ''}
+    </div>`).join('')}</fieldset>`).join('');
+  markChanged(); updateShare();
+}
+function read(){ const o = {}; for (const p of PARAMS){ const el = form.elements[p.key]; if (el) o[p.key] = el.value; } return sanitize(o); }
+function markChanged(){ const v = read(); let n = 0;
+  for (const p of PARAMS){ const row = form.querySelector(`.row[data-key="${p.key}"]`); const ch = v[p.key] !== DEF[p.key]; row.classList.toggle('changed', ch); if (ch) n++; }
+  status.textContent = n ? `${n} parameter${n === 1 ? '' : 's'} differ${n === 1 ? 's' : ''} from the defaults` : 'all defaults'; }
+function diff(v){ const d = {}; for (const p of PARAMS) if (v[p.key] !== DEF[p.key]) d[p.key] = v[p.key]; return d; }
+function updateShare(){ const d = diff(read()); const base = location.href.replace(/config\.html.*$/, 'index.html'); share.value = Object.keys(d).length ? base + '?cfg=' + encodeURIComponent(JSON.stringify(d)) : base; }
+function save(){ const v = read(); try { localStorage.setItem(STORE_KEY, JSON.stringify(v)); status.textContent = 'saved'; } catch (e) { status.textContent = 'could not save in this browser; use the link'; } return v; }
+form.addEventListener('input', () => { markChanged(); updateShare(); });
+document.getElementById('btn-save').onclick = save;
+document.getElementById('btn-play').onclick = () => { const v = save(); const d = diff(v); location.href = 'index.html' + (Object.keys(d).length ? '?cfg=' + encodeURIComponent(JSON.stringify(d)) : ''); };
+document.getElementById('btn-reset').onclick = () => { render(defaults()); status.textContent = 'defaults (not saved yet)'; };
+document.getElementById('btn-copy').onclick = async () => { try { await navigator.clipboard.writeText(share.value); status.textContent = 'link copied'; } catch (e) { share.select(); status.textContent = 'select the link and copy it'; } };
+document.getElementById('levels').innerHTML = '<tr><th>Level</th><th>Speed</th><th>EAF</th><th>LF</th><th>Casters</th><th>Billets</th><th>Grades</th><th>Target</th><th>Variation</th><th>Breakdowns</th></tr>' +
+  LEVELS.map(l => `<tr><td>${l.id} · ${l.name}</td><td>×${l.speed}</td><td>${l.eaf}</td><td>${l.lf}</td><td>${l.cc}</td><td>${l.sizes.join('/')}</td><td>${l.families.map(f => f === 'sbq' ? 'SBQ' : 'rebar').join('+')}</td><td>${l.target}</td><td>±${l.variationPct}%</td><td>${l.breakdowns}</td></tr>`).join('');
+render(stored());
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Meltshop Scheduler</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;700&family=IBM+Plex+Sans:wght@400;700&display=swap">
+<style>
+  :root{
+    --bg:#0C0F13; --panel:#1A1F26; --panel2:#12161B; --line:#242C36; --line2:#3A4552;
+    --ink:#E8EDF2; --ink2:#C9D1D9; --mute:#7D8896; --mute2:#5B6672;
+    --hot:#F26B1D; --hot2:#FFD3B8; --bad:#E5484D; --ok:#35B8A0; --warn:#E3A72F;
+    --mono:"IBM Plex Mono",Consolas,"Courier New",monospace;
+    --sans:"IBM Plex Sans","Segoe UI",Arial,sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{background:var(--bg);color:var(--ink2);font-family:var(--sans);margin:0;padding-block:10px 20px;padding-inline:16px;user-select:none;-webkit-user-select:none}
+  #app{max-width:1400px;margin:0 auto;display:flex;flex-direction:column;gap:10px}
+  header{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-family:var(--mono);font-size:12px}
+  header h1{font-family:var(--sans);font-size:16px;font-weight:700;letter-spacing:2px;color:var(--ink);margin:0}
+  header .lvl{color:var(--mute)}
+  header .speed{color:var(--mute);border:1px solid var(--line);border-radius:3px;padding:3px 8px}
+  header .cfglink{color:var(--mute);text-decoration:none}
+  header .cfglink:hover{color:var(--ink)}
+  header .clock{font-size:20px;font-weight:700;color:var(--hot);font-variant-numeric:tabular-nums;margin-left:auto}
+  #btn-pause{background:var(--panel);border:1px solid var(--line);color:var(--ink2);font:12px var(--mono);padding:5px 10px;border-radius:3px;cursor:pointer;min-width:90px;min-height:36px}
+  #btn-pause.on{background:var(--hot);border-color:var(--hot);color:#12161B;font-weight:700}
+  #btn-pause:focus-visible{outline:2px solid var(--hot2);outline-offset:1px}
+  main{display:flex;gap:10px;align-items:stretch}
+  #board-wrap{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:4px;position:relative}
+  canvas{display:block;width:100%;touch-action:none}
+  #queue{width:250px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
+  #queue h2{font:700 11px var(--mono);letter-spacing:1.5px;color:var(--ink2);margin:0;display:flex;justify-content:space-between}
+  #queue h2 span{color:var(--mute);font-weight:400;letter-spacing:0}
+  #queue h2.tools{margin-top:4px}
+  .cards,#tools{display:flex;flex-direction:column;gap:6px}
+  .card{background:var(--panel2);border:1px solid var(--c);border-left-width:5px;border-radius:4px;padding:6px 9px;cursor:grab;font-family:var(--mono);position:relative;flex:none}
+  .card:active{cursor:grabbing}
+  .card .t{display:flex;justify-content:space-between;gap:6px;font-size:12px;color:var(--ink)}
+  .card .t b{font-weight:700}
+  .card .t span{color:var(--mute);font-size:10px;text-align:right}
+  .card .g{font-size:10px;color:var(--ink2);margin-top:2px}
+  .card .bar{display:flex;gap:3px;margin-top:6px;height:6px}
+  .card .bar i{display:block;background:var(--c)}
+  .card .d{font-size:10px;color:var(--mute);margin-top:5px;line-height:1.35}
+  .card.first{box-shadow:0 0 0 1px var(--c)}
+  #queue .hint{font:10px var(--mono);color:var(--mute2);line-height:1.45;margin-top:auto}
+  #queue.drop-target{border-color:var(--hot)}
+  /* few rows: queue goes below the board as a strip */
+  body.queue-below main{flex-direction:column}
+  body.queue-below #queue{width:auto;flex-direction:row;flex-wrap:wrap;align-items:flex-start}
+  body.queue-below #queue h2{width:100%}
+  body.queue-below .cards{flex-direction:row;flex-wrap:wrap;width:100%}
+  body.queue-below .cards .card{width:190px}
+  body.queue-below #tools{flex-direction:row;flex-wrap:wrap;width:100%}
+  body.queue-below #tools .card{width:300px}
+  body.queue-below #queue .hint{width:100%;margin-top:2px}
+  #ghost{position:fixed;pointer-events:none;width:200px;opacity:.9;z-index:10;display:none;transform:translate(-50%,-50%) rotate(-2deg)}
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .stat{flex:1;min-width:110px;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-family:var(--mono)}
+  .stat .k{font-size:9px;letter-spacing:1px;color:var(--mute)}
+  .stat .v{font:700 19px var(--sans);color:var(--ink);font-variant-numeric:tabular-nums;margin-top:2px;white-space:nowrap}
+  .stat .v small{font-size:11px;color:var(--mute);font-weight:400}
+  .stat.warn .v{color:var(--warn)} .stat.bad .v{color:var(--bad)} .stat.ok .v{color:var(--ok)}
+  #log{font:11px var(--mono);color:var(--mute);line-height:1.6;max-height:70px;overflow:auto;padding:0 2px}
+  #log b{color:var(--ink2);font-weight:400}
+  #log .bad{color:var(--bad)} #log .ok{color:var(--ok)} #log .warn{color:var(--warn)}
+  #log div.bad b, #log div.ok b, #log div.warn b{color:inherit;opacity:.8}
+  #overlay{position:absolute;inset:0;background:rgba(12,15,19,.9);display:flex;align-items:flex-start;justify-content:center;border-radius:4px;z-index:5;overflow:auto;padding:12px}
+  #overlay[hidden]{display:none}
+  .modal{background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:18px 22px;max-width:640px;width:100%;font-size:13px;line-height:1.5}
+  .modal h3{font:700 10px var(--mono);letter-spacing:2px;color:var(--hot);margin:0 0 6px}
+  .modal h2{font:700 19px var(--sans);color:var(--ink);margin:0 0 8px;text-wrap:balance}
+  .modal p{margin:0 0 8px}
+  .modal p.plant{font:11px var(--mono);color:var(--mute)}
+  .modal p.fine{font-size:11px;color:var(--mute)}
+  .modal ul{margin:0 0 10px;padding-left:18px}
+  .modal li{margin-bottom:3px}
+  .modal .row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+  .modal .row div{flex:1;min-width:100px;background:var(--panel2);border-radius:4px;padding:6px 9px;font-family:var(--mono)}
+  .modal .row .k{font-size:9px;color:var(--mute);letter-spacing:1px}
+  .modal .row .v{font:700 17px var(--sans);color:var(--ink);white-space:nowrap}
+  .modal .levels{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 10px}
+  .modal .lvlbtn{background:var(--panel2);border:1px solid var(--line2);color:var(--ink2);font:11px var(--mono);padding:5px 9px;border-radius:3px;cursor:pointer}
+  .modal .lvlbtn.on{border-color:var(--hot);color:var(--hot)}
+  .modal button{background:var(--hot);color:#12161B;border:0;border-radius:3px;font:700 12px var(--mono);padding:9px 16px;cursor:pointer;letter-spacing:1px}
+  .modal button.lvlbtn{background:var(--panel2);color:var(--ink2);font-weight:400;padding:5px 9px;border:1px solid var(--line2)}
+  .modal button.lvlbtn.on{color:var(--hot);border-color:var(--hot)}
+  .modal button:focus-visible{outline:2px solid var(--hot2);outline-offset:2px}
+  .modal a{color:var(--hot2)} .modal a.cfg{margin-left:10px;color:var(--mute)}
+  .modal kbd{font:10px var(--mono);background:var(--panel2);border:1px solid var(--line2);border-radius:3px;padding:1px 5px;color:var(--ink2)}
+  @media (max-width:900px){ main{flex-direction:column} #queue{width:auto;flex-direction:row;flex-wrap:wrap} #queue h2{width:100%} .cards,#tools{flex-direction:row;flex-wrap:wrap;width:100%} .cards .card{width:170px} #tools .card{width:100%} #queue .hint{width:100%} }
+  @media (max-width:480px){ header h1{font-size:13px;letter-spacing:1px} header{gap:8px} .stat{min-width:calc(50% - 8px)} .cards .card{width:calc(50% - 3px)} .modal{padding:14px} }
+  @media (prefers-reduced-motion:reduce){ #ghost{transform:translate(-50%,-50%)} }
+</style>
+
+<div id="app">
+  <header>
+    <h1>MELTSHOP SCHEDULER</h1>
+    <span class="lvl" id="lvl">Level 1</span>
+    <span class="speed" id="speedlbl">×1</span>
+    <button id="btn-pause" title="Pause (space)">⏸ pause</button>
+    <a class="cfglink" href="config.html" title="Parameters">⚙ parameters</a>
+    <span class="clock" id="clock">06:00</span>
+  </header>
+
+  <main>
+    <div id="board-wrap">
+      <canvas id="board"></canvas>
+      <div id="overlay"><div class="modal" id="modal"></div></div>
+    </div>
+    <aside id="queue">
+      <h2>HEATS TO SCHEDULE <span id="qcount"></span></h2>
+      <div class="cards" id="cards"></div>
+      <h2 class="tools">TOOLS</h2>
+      <div id="tools"></div>
+      <div class="hint">Drag a heat onto any row. Drag the EAF or CC piece alone, the LF for the whole heat, or onto another unit. Pull the right edge to hold or slow down. Drop a tool over the plan to insert it there. Drag anything back here to remove it.</div>
+    </aside>
+  </main>
+
+  <div class="stats">
+    <div class="stat" id="st-cast"><div class="k">HEATS CAST</div><div class="v">0</div></div>
+    <div class="stat" id="st-score"><div class="k">SCORE</div><div class="v">$0</div></div>
+    <div class="stat" id="st-perheat"><div class="k">$ PER HEAT</div><div class="v">$0</div></div>
+    <div class="stat" id="st-costs"><div class="k">COSTS</div><div class="v">$0</div></div>
+    <div class="stat" id="st-breaks"><div class="k">SEQUENCE BREAKS</div><div class="v">0</div></div>
+    <div class="stat" id="st-temp"><div class="k">TEMPERATURE LOSS</div><div class="v">$0</div></div>
+  </div>
+  <div id="log"></div>
+</div>
+<div id="ghost"></div>
+
+<script src="model.js"></script>
+<script src="game.js"></script>

@@ -1,0 +1,192 @@
+{
+  "generated": "2026-09-13T14:35:50.801Z",
+  "seeds": [
+    7,
+    11,
+    23
+  ],
+  "levels": [
+    {
+      "id": 1,
+      "name": "One line",
+      "target": 9,
+      "speed": 1,
+      "realMin": 12,
+      "naive": {
+        "cast": 6,
+        "breaks": 4,
+        "score": 7000
+      },
+      "smart": {
+        "cast": 9,
+        "breaks": 0,
+        "forced": 0,
+        "score": 173500,
+        "perHeat": 19278,
+        "actions": 16,
+        "apm": 1.3
+      },
+      "parts": {
+        "feasibility": 30,
+        "challenge": 20,
+        "pacing": 18,
+        "fairness": 15,
+        "economy": 15
+      },
+      "score": 98,
+      "suggestedTarget": 7
+    },
+    {
+      "id": 2,
+      "name": "Two furnaces",
+      "target": 9,
+      "speed": 1.15,
+      "realMin": 10.4,
+      "naive": {
+        "cast": 7,
+        "breaks": 2.3333333333333335,
+        "score": 34350
+      },
+      "smart": {
+        "cast": 9,
+        "breaks": 1,
+        "forced": 1,
+        "score": 160000,
+        "perHeat": 17778,
+        "actions": 14,
+        "apm": 1.3
+      },
+      "parts": {
+        "feasibility": 30,
+        "challenge": 20,
+        "pacing": 18,
+        "fairness": 15,
+        "economy": 15
+      },
+      "score": 98,
+      "suggestedTarget": 7
+    },
+    {
+      "id": 3,
+      "name": "Two casters",
+      "target": 12,
+      "speed": 1.3,
+      "realMin": 9.2,
+      "naive": {
+        "cast": 9.333333333333334,
+        "breaks": 5,
+        "score": -2200
+      },
+      "smart": {
+        "cast": 13.666666666666666,
+        "breaks": 4.333333333333333,
+        "forced": 3.6666666666666665,
+        "score": 158767,
+        "perHeat": 11370,
+        "actions": 25.666666666666668,
+        "apm": 2.8
+      },
+      "parts": {
+        "feasibility": 30,
+        "challenge": 20,
+        "pacing": 20,
+        "fairness": 5,
+        "economy": 11
+      },
+      "score": 86,
+      "suggestedTarget": 11
+    },
+    {
+      "id": 4,
+      "name": "Grades",
+      "target": 11,
+      "speed": 1.45,
+      "realMin": 8.3,
+      "naive": {
+        "cast": 9.333333333333334,
+        "breaks": 1.6666666666666667,
+        "score": 12650
+      },
+      "smart": {
+        "cast": 10.666666666666666,
+        "breaks": 2.3333333333333335,
+        "forced": 1.3333333333333333,
+        "score": 116200,
+        "perHeat": 10881,
+        "actions": 20,
+        "apm": 2.4
+      },
+      "parts": {
+        "feasibility": 29,
+        "challenge": 20,
+        "pacing": 20,
+        "fairness": 14,
+        "economy": 11
+      },
+      "score": 94,
+      "suggestedTarget": 9
+    },
+    {
+      "id": 5,
+      "name": "Three casters",
+      "target": 13,
+      "speed": 1.6,
+      "realMin": 7.5,
+      "naive": {
+        "cast": 11.666666666666666,
+        "breaks": 3,
+        "score": -4867
+      },
+      "smart": {
+        "cast": 14.333333333333334,
+        "breaks": 6,
+        "forced": 3.3333333333333335,
+        "score": 100350,
+        "perHeat": 6868,
+        "actions": 26,
+        "apm": 3.5
+      },
+      "parts": {
+        "feasibility": 30,
+        "challenge": 20,
+        "pacing": 20,
+        "fairness": 6,
+        "economy": 7
+      },
+      "score": 83,
+      "suggestedTarget": 12
+    },
+    {
+      "id": 6,
+      "name": "Full meltshop",
+      "target": 15,
+      "speed": 1.75,
+      "realMin": 6.9,
+      "naive": {
+        "cast": 13,
+        "breaks": 3.3333333333333335,
+        "score": -53917
+      },
+      "smart": {
+        "cast": 16.666666666666668,
+        "breaks": 4.666666666666667,
+        "forced": 3.3333333333333335,
+        "score": 195517,
+        "perHeat": 11665,
+        "actions": 27.666666666666668,
+        "apm": 4
+      },
+      "parts": {
+        "feasibility": 30,
+        "challenge": 20,
+        "pacing": 20,
+        "fairness": 6,
+        "economy": 12
+      },
+      "score": 88,
+      "suggestedTarget": 14
+    }
+  ],
+  "progressionInversions": 0,
+  "overall": 91
+}
