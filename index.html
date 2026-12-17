@@ -24,8 +24,10 @@
   #btn-pause.on{background:var(--hot);border-color:var(--hot);color:#12161B;font-weight:700}
   #btn-pause:focus-visible{outline:2px solid var(--hot2);outline-offset:1px}
   main{display:flex;gap:10px;align-items:stretch}
-  #board-wrap{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:4px;position:relative}
-  canvas{display:block;width:100%;touch-action:none}
+  /* canvas and overlay share one grid cell, so the board grows to fit the splash instead of scrolling it */
+  #board-wrap{flex:1;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:4px;position:relative;display:grid;grid-template-columns:minmax(0,1fr)}
+  #board-wrap > *{grid-area:1/1}
+  canvas{display:block;width:100%;touch-action:none;align-self:start}
   #queue{width:250px;flex:none;background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:10px;display:flex;flex-direction:column;gap:8px;min-width:0}
   #queue h2{font:700 11px var(--mono);letter-spacing:1.5px;color:var(--ink2);margin:0;display:flex;justify-content:space-between}
   #queue h2 span{color:var(--mute);font-weight:400;letter-spacing:0}
@@ -63,7 +65,7 @@
   #log b{color:var(--ink2);font-weight:400}
   #log .bad{color:var(--bad)} #log .ok{color:var(--ok)} #log .warn{color:var(--warn)}
   #log div.bad b, #log div.ok b, #log div.warn b{color:inherit;opacity:.8}
-  #overlay{position:absolute;inset:0;background:rgba(12,15,19,.9);display:flex;align-items:flex-start;justify-content:center;border-radius:4px;z-index:5;overflow:auto;padding:12px}
+  #overlay{position:relative;background:rgba(12,15,19,.9);display:flex;align-items:flex-start;justify-content:center;border-radius:4px;z-index:5;padding:12px}
   #overlay[hidden]{display:none}
   .modal{background:var(--panel);border:1px solid var(--line2);border-radius:6px;padding:18px 22px;max-width:640px;width:100%;font-size:13px;line-height:1.5}
   .modal h3{font:700 10px var(--mono);letter-spacing:2px;color:var(--hot);margin:0 0 6px}

@@ -47,6 +47,13 @@ async function launch(){
     for (const lvl of levels){
       await page.goto(`http://127.0.0.1:${port}/index.html?level=${lvl}`, { waitUntil:'load' });
       await page.waitForFunction(() => window.game && window.game.model);
+      // splash: no element may scroll inside itself (the page itself may scroll on small screens)
+      const splash = await page.evaluate(() => {
+        const inner = [...document.querySelectorAll('body *')].filter(e => { const cs = getComputedStyle(e);
+          return (e.scrollHeight > e.clientHeight + 1 && /(auto|scroll)/.test(cs.overflowY)) || (e.scrollWidth > e.clientWidth + 1 && /(auto|scroll)/.test(cs.overflowX)); });
+        const btn = document.getElementById('btn-start') || [...document.querySelectorAll('#modal button')].pop();
+        return { innerScrollers: inner.map(e => e.id || e.tagName), startW: btn ? btn.getBoundingClientRect().width : 0 };
+      });
       // play a bit with the smart bot so the board has content, then measure
       await page.evaluate(() => { game.start(); game.pause(); game.bot('smart', 150); });
       await page.waitForTimeout(150);
@@ -79,8 +86,11 @@ async function launch(){
         pauseTouchable: !dev.touch || (m.pauseH >= 32 && m.pauseW >= 60),
         queuePlacement: dev.kind === 'desktop' ? (m.rows <= 5 ? m.queueBelow : !m.queueBelow) : true,
         boardFitsViewport: m.boardH <= m.innerH * (dev.kind === 'phone' ? 0.9 : 0.85),
+        splashNoInnerScroll: splash.innerScrollers.length === 0,
+        splashStartVisible: splash.startW > 0,
         noErrors: errors.length === 0,
       };
+      m.splash = splash;
       const passed = Object.values(checks).filter(Boolean).length, total = Object.keys(checks).length;
       const score = Math.round(passed / total * 100);
       const shot = shots ? path.join(outDir, `L${lvl}-${dev.name}.png`) : null;
