@@ -42,13 +42,19 @@ function checkRun(name, raw){
     // 4. scrap: every started EAF had its first bucket ready, later buckets due at their recharge
     if (m.rowsOfType('SCR').length && E.state !== 'planned'){
       const bs = m.bucketsOf(h);
-      if (bs.length !== h.buckets) fail(name, `${h.name}: ${bs.length} buckets prepared, ${h.buckets} needed`);
+      if (bs.length !== m.bucketsNeeded(h)) fail(name, `${h.name}: ${bs.length} buckets prepared, ${m.bucketsNeeded(h)} needed`);
       const b0 = bs.find(b => b.k === 0); if (b0 && b0.start + b0.dur > E.start + EPS) fail(name, `${h.name}: EAF started before bucket 1 was ready`);
       for (const b of bs) if (b.start + b.dur > E.start + b.k * c.buckets.rechargeEvery + EPS && b.k > 0) fail(name, `${h.name}: bucket ${b.k + 1} late for its charge`);
       for (const b of bs) if (m.rows[b.row].type !== 'SCR') fail(name, `${h.name}: bucket on ${m.rows[b.row].id}`); }
   }
   // 5. first heat on every caster is a cold start
   for (const r of m.rowsOfType('CC')){ const first = m.rowPieces(r).find(p => !p.isBlock); if (first && !first.startup) fail(name, `${m.rows[r].id}: first heat ${first.heat.name} without cold start`); }
+  // 6. an EAF heat right after a furnace drain or a forced repair starts cold, and gets the extra time
+  for (const r of m.rowsOfType('EAF')){ let empty = false;
+    for (const p of m.rowPieces(r)){ if (p.isBlock){ if (p.kind === 'EDRAIN' || (p.kind === 'REPAIR' && p.forced)) empty = true; continue; }
+      if (empty && !p.startup) fail(name, `${m.rows[r].id}: ${p.heat.name} after an empty furnace without cold start`);
+      if (p.startup && p.state !== 'running' && p.dur < p.nomDur + m.startupPart(p) - EPS) fail(name, `${p.heat.name}: EAF cold start without its extra time`);
+      empty = false; } }
   const k = m.kpis();
   if (!(k.heats > 0) || !Number.isFinite(k.tph) || k.ccUtil < 0 || k.ccUtil > 1 + EPS) fail(name, `odd KPIs ${JSON.stringify(k)}`);
   return { name, k, s:m.stats, rows:m.rows.length };
@@ -59,8 +65,8 @@ console.log('Rules over a full horizon:');
 const results = [];
 for (const [name, raw] of Object.entries(PLANTS)) results.push(checkRun(name, raw));
 const pad = (s, n) => String(s).padEnd(n);
-console.log('  ' + pad('plant', 11) + pad('rows', 6) + pad('heats', 7) + pad('tons', 8) + pad('t/h', 6) + pad('CC util', 9) + pad('cold', 6) + pad('breaks', 8) + pad('wait', 6) + 'buckets');
-for (const r of results) console.log('  ' + pad(r.name, 11) + pad(r.rows, 6) + pad(r.k.heats, 7) + pad(r.k.tons, 8) + pad(Math.round(r.k.tph), 6) + pad(Math.round(r.k.ccUtil * 100) + '%', 9) + pad(r.k.coldStarts, 6) + pad(r.k.breaks, 8) + pad(Math.round(r.k.waitMin), 6) + r.s.buckets);
+console.log('  ' + pad('plant', 11) + pad('rows', 6) + pad('heats', 7) + pad('tons', 8) + pad('t/h', 6) + pad('CC util', 9) + pad('cold', 6) + pad('EAF cold', 10) + pad('breaks', 8) + pad('wait', 6) + 'buckets');
+for (const r of results) console.log('  ' + pad(r.name, 11) + pad(r.rows, 6) + pad(r.k.heats, 7) + pad(r.k.tons, 8) + pad(Math.round(r.k.tph), 6) + pad(Math.round(r.k.ccUtil * 100) + '%', 9) + pad(r.k.coldStarts, 6) + pad(r.k.eafColdStarts, 10) + pad(r.k.breaks, 8) + pad(Math.round(r.k.waitMin), 6) + r.s.buckets);
 
 console.log('Minute by minute, with variation and breakdowns:');
 for (const sim of [{ variationPct:10, breakdowns:4, seed:11 }, { variationPct:15, breakdowns:6, seed:3 }]){
@@ -95,10 +101,27 @@ console.log('Planner actions:');
     if (!drain) fail('drain', 'could not place a voluntary drain');
     else if (!b.stages.CC.startup || b.stages.CC.coldCause !== 'drain') fail('drain', `heat after a drain: startup=${b.stages.CC.startup} cause=${b.stages.CC.coldCause}`); }
   else fail('drain', 'test heats landed on different casters');
+  // a furnace drain between two heats on the same EAF: the second starts cold, longer and with more buckets
+  { const m3 = new Model({ sim:{ downtime:[] } }); const e1 = m3.rows.findIndex(x => x.id === 'EAF 1');
+    const x = m3.backlog[0], y = m3.backlog[1];
+    m3.placeHeat(x, m3.computeTriple(x, 'EAF', e1, 30)); m3.placeHeat(y, m3.computeTriple(y, 'EAF', e1, 30 + x.stages.EAF.dur));
+    const E = y.stages.EAF, dur0 = E.dur, nb0 = m3.bucketsOf(y).length;
+    const dr = m3.placeTool('EDRAIN', e1, x.stages.EAF.start + x.stages.EAF.dur);
+    const extra = m3.cfg.times.eafColdExtraMin + m3.cfg.buckets.eafColdExtraBuckets * m3.cfg.buckets.eafPerExtraBucket;
+    if (!dr) fail('eafDrain', 'could not place a furnace drain');
+    else if (!E.startup || E.coldCause !== 'drain') fail('eafDrain', `heat after a furnace drain: startup=${E.startup} cause=${E.coldCause}`);
+    else if (Math.abs(E.dur - dur0 - extra) > EPS) fail('eafDrain', `EAF time ${dur0} → ${E.dur}, expected +${extra}`);
+    else if (m3.bucketsOf(y).length !== nb0 + m3.cfg.buckets.eafColdExtraBuckets) fail('eafDrain', `buckets ${nb0} → ${m3.bucketsOf(y).length}`);
+    m3.removeBlock(dr);
+    if (E.startup || Math.abs(E.dur - dur0) > EPS || m3.bucketsOf(y).length !== nb0) fail('eafDrain', 'removing the drain does not undo the cold start');
+    // idle furnace
+    const m4 = new Model({ times:{ eafColdIdleMin:60 }, sim:{ downtime:[{ line:'EAF 1', at:'06:00', dur:120 }] } }); const z = m4.backlog[0];
+    m4.placeHeat(z, m4.computeTriple(z, 'EAF', m4.rows.findIndex(q => q.id === 'EAF 1'), 120));
+    if (z.stages.EAF.coldCause !== 'idle') fail('eafIdle', `EAF stopped 120 min with a 60 min idle limit: cause=${z.stages.EAF.coldCause}`); }
   // a heat cannot go to a caster without its mold
   const m2 = new Model({ sim:{ downtime:[] } }); const h2 = m2.backlog.find(x => x.mold === '160'); const cc1 = m2.rows.findIndex(x => x.id === 'CC 1');
   if (h2 && m2.piecesValid(m2.computeTriple(h2, 'CC', cc1, 200), h2)) fail('molds', 'heat with mold 160 accepted on CC 1');
-  console.log('  buckets per heat, voluntary drain and mold check done'); }
+  console.log('  buckets per heat, caster drain, furnace drain, idle furnace and mold check done'); }
 
 console.log(failures ? `${failures} rule violation(s)` : 'All rules hold.');
 process.exitCode = failures ? 1 : 0;

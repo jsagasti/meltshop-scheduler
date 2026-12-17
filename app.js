@@ -66,7 +66,7 @@ function clipGantt(){ ctx.save(); ctx.beginPath(); ctx.rect(G.left, 0, ganttW(),
 function fitText(txt, maxW){ while (ctx.measureText(txt).width > maxW && txt.length > 3) txt = txt.slice(0, -2); return txt; }
 function pieceColor(p){
   if (p.heat) return groupColor(M.cfg, p.heat.group);
-  switch (p.kind){ case 'REPAIR': return COLORS.repair; case 'TD': return p.forced ? COLORS.bad : COLORS.td; case 'MOLD': return COLORS.mold; case 'DRAIN': return COLORS.drain; case 'BREAKDOWN': return COLORS.bad; default: return COLORS.down; }
+  switch (p.kind){ case 'REPAIR': return COLORS.repair; case 'TD': return p.forced ? COLORS.bad : COLORS.td; case 'MOLD': return COLORS.mold; case 'DRAIN': case 'EDRAIN': return COLORS.drain; case 'BREAKDOWN': return COLORS.bad; default: return COLORS.down; }
 }
 function pieceLabel(p){
   if (p.isBlock) return M.blockLabel(p);
@@ -93,18 +93,18 @@ function drawPiece(p, xs, xe, y, h, opts){
   else if (p.state === 'running'){
     ctx.globalAlpha = .42; ctx.fillStyle = col; roundRect(x0,y,x1-x0,h,3); ctx.fill(); ctx.globalAlpha = 1;
     const px = Math.min(x1, nowX()); ctx.fillStyle = col; ctx.fillRect(x0, y, Math.max(0, px - x0), h);
-    if (!p.isBlock && p.type !== 'LF'){ const nomEnd = xs + (p.nomDur + (p.type === 'CC' ? M.startupPart(p) : 0)) * pxPerMin();
+    if (!p.isBlock && p.type !== 'LF'){ const nomEnd = xs + (p.nomDur + M.startupPart(p)) * pxPerMin();
       if (x1 > nomEnd + .5){ ctx.fillStyle = p.type === 'EAF' ? holdHatch : 'rgba(18,22,27,.25)'; ctx.fillRect(Math.max(x0, nomEnd), y, x1 - Math.max(x0, nomEnd), h); } }
   } else {
     ctx.globalAlpha = bucket ? .7 : 1; ctx.fillStyle = col; roundRect(x0,y,x1-x0,h,3); ctx.fill(); ctx.globalAlpha = 1;
     if (p.isBlock && p.derived){ ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.setLineDash([3,3]); ctx.lineWidth = 1; roundRect(x0+.5,y+.5,x1-x0-1,h-1,3); ctx.stroke(); ctx.setLineDash([]); }
-    const base = p.type === 'LF' ? p.minDur : ((p.nomDur || p.dur) + (p.type === 'CC' ? M.startupPart(p) : 0)), dur = opts.dur != null ? opts.dur : p.dur;
+    const base = p.type === 'LF' ? p.minDur : ((p.nomDur || p.dur) + (p.isBlock ? 0 : M.startupPart(p))), dur = opts.dur != null ? opts.dur : p.dur;
     if (!p.isBlock && dur > base + .5){ const xm = xs + base * pxPerMin(); ctx.fillStyle = p.type === 'EAF' ? holdHatch : 'rgba(18,22,27,.22)'; ctx.fillRect(Math.max(x0, xm), y, x1 - Math.max(x0, xm), h); }
   }
-  const su = !p.isBlock && p.type === 'CC' && p.startup ? M.startupPart(p) : 0;
+  const su = !p.isBlock && p.type !== 'LF' && p.startup ? M.startupPart(p) : 0;
   if (su){ // cold start prefix
-    const xsu = Math.min(x1, xs + su * pxPerMin()); if (xsu > x0){ ctx.fillStyle = p.coldCause === 'gap' || p.coldCause === 'stop' ? 'rgba(229,72,77,.8)' : 'rgba(125,136,150,.85)'; roundRect(x0, y, xsu - x0, h, 3); ctx.fill();
-      if (xsu - x0 > 46){ ctx.fillStyle = '#FFD3B8'; ctx.font = '700 9px ' + MONO(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('COLD START', (x0 + xsu) / 2, y + h / 2); } } }
+    const xsu = Math.min(x1, xs + su * pxPerMin()); if (xsu > x0){ ctx.fillStyle = p.coldCause === 'gap' || p.coldCause === 'stop' ? 'rgba(229,72,77,.8)' : p.type === 'EAF' ? 'rgba(96,110,128,.9)' : 'rgba(125,136,150,.85)'; roundRect(x0, y, xsu - x0, h, 3); ctx.fill();
+      if (xsu - x0 > 24){ ctx.fillStyle = '#FFD3B8'; ctx.font = '700 9px ' + MONO(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(xsu - x0 > 46 ? 'COLD START' : 'COLD', (x0 + xsu) / 2, y + h / 2); } } }
   if (p.late && p.state !== 'done'){ ctx.strokeStyle = COLORS.bad; ctx.lineWidth = 2; ctx.setLineDash([4,3]); roundRect(x0+1,y+1,x1-x0-2,h-2,3); ctx.stroke(); ctx.setLineDash([]); }
   if (opts.hover){ ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2; roundRect(x0+1,y+1,x1-x0-2,h-2,3); ctx.stroke(); }
   if (opts.hover && !p.isBlock && p.type !== 'LF' && (p.state === 'planned' || p.state === 'running')){ ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(x1 - 5, y + 6, 3, h - 12); }
@@ -269,9 +269,11 @@ function toolsHtml(){
   const t = M.cfg.times;
   return `<div class="card tool" data-tool="REPAIR" style="--c:${COLORS.repair}"><div class="t"><b>Refractory repair</b><span>${t.repairDur}'</span></div>
       <div class="d">EAF row · restores 100% · every ${t.refractoryLife} heats · worn out = ${t.repairForcedDur}' forced</div></div>
+    <div class="card tool" data-tool="EDRAIN" style="--c:${COLORS.drain}"><div class="t"><b>Drain furnace</b><span>${t.eafDrainDur}'</span></div>
+      <div class="d">EAF row · taps the hot heel, furnace left empty · next heat is a cold start: +${M.startupPart({ type:'EAF', startup:true })}' and +${M.cfg.buckets.eafColdExtraBuckets} bucket${M.cfg.buckets.eafColdExtraBuckets === 1 ? '' : 's'}</div></div>
     <div class="card tool" data-tool="TD" style="--c:${COLORS.td}"><div class="t"><b>Tundish change</b><span>${t.tdDur}'</span></div>
       <div class="d">caster row · flying change, keeps the sequence · ${t.tundishLife} heats per tundish · worn out = ${t.tdForcedDur}' forced</div></div>
-    <div class="card tool" data-tool="DRAIN" style="--c:${COLORS.drain}"><div class="t"><b>Voluntary drain</b><span>${t.drainDur}'</span></div>
+    <div class="card tool" data-tool="DRAIN" style="--c:${COLORS.drain}"><div class="t"><b>Drain caster</b><span>${t.drainDur}'</span></div>
       <div class="d">caster row · ends the sequence on purpose · the next heat needs a cold start</div></div>`;
 }
 function renderQueue(){
@@ -289,7 +291,7 @@ function updateHud(){
   setStat('st-tons', fmtT(k.tons) + ' <small>t</small>');
   setStat('st-tph', fmtT(k.tph) + ' <small>t/h</small>');
   setStat('st-util', Math.round(k.ccUtil * 100) + '%', M.now > 120 && k.ccUtil < .5 ? 'warn' : '');
-  setStat('st-cold', `${k.coldStarts} <small>${k.breaks} broken seq.</small>`, k.breaks ? 'bad' : '');
+  setStat('st-cold', `${k.coldStarts} <small>CC · ${k.eafColdStarts} EAF · ${k.breaks} broken</small>`, k.breaks ? 'bad' : '');
   setStat('st-wait', Math.round(k.waitMin) + ' <small>min</small>', k.waitMin ? 'warn' : '');
 }
 const overlay = document.getElementById('overlay'), modal = document.getElementById('modal');
@@ -302,7 +304,8 @@ function showStart(){
     ${warns.length ? `<div class="warns">${warns.map(esc).join('<br>')}</div>` : ''}
     <ul><li>Drag a heat from the queue onto any EAF, LF or caster row. The other stages place themselves and slide left until they hit something. Its <b>${B.defaultPerHeat} scrap buckets</b> (change with − / + on the card) are planned on the scrap lines just in time: bucket 1 at EAF start, the next ones every ${B.rechargeEvery} min.</li>
         <li>Drag the <b>EAF</b> or <b>CC</b> piece to move it alone (the LF adjusts), the <b>LF</b> to move the whole heat. Pull the <b>right edge</b> of an EAF to hold steel or of a caster piece to cast slower (up to +${t.ccStretchPct}%).</li>
-        <li>Casters keep heats <b>back to back</b>. A gap, a mold change, a voluntary drain or a stop means a <b>cold start</b> (time per mold) with a new tundish. Switching grade group inside a sequence needs a flying tundish change.</li>
+        <li>Casters keep heats <b>back to back</b>. A gap, a mold change, a caster drain or a stop means a <b>cold start</b> (time per mold) with a new tundish. Switching grade group inside a sequence needs a flying tundish change.</li>
+        <li>An <b>empty furnace</b> (after a furnace drain, a forced repair or more than ${t.eafColdIdleMin ? t.eafColdIdleMin + ' min' : 'ever'} idle) has no hot heel: its next heat is an EAF cold start, ${M.startupPart({ type:'EAF', startup:true })} min longer with ${B.eafColdExtraBuckets} extra bucket${B.eafColdExtraBuckets === 1 ? '' : 's'}.</li>
         <li>Plan refractory repairs and tundish changes before health runs out (row titles); a red dashed outline marks a heat that would run out.</li></ul>
     <p class="fine">Speed buttons change how fast simulated time runs. Drag the <b>NOW</b> handle to show more or less of the past. <kbd>space</kbd> pauses. <a href="config.html${esc(location.search)}">Configure the plant, products and order book</a></p>
     <button id="btn-start">START SIMULATION</button>`;
@@ -313,9 +316,9 @@ function showEnd(){
   const s = M.stats, k = M.kpis(); overlay.hidden = false; V.paused = true; setPauseLabel();
   modal.innerHTML = `<h3>END OF HORIZON</h3><h2>${k.heats} heats cast, ${fmtT(k.tons)} t in ${Math.round(M.cfg.sim.horizonMin / 60)} hours.</h2>
     <div class="row"><div><div class="k">CAST RATE</div><div class="v">${fmtT(k.tph)} t/h</div></div><div><div class="k">CASTER UTILIZATION</div><div class="v">${Math.round(k.ccUtil * 100)}%</div></div>
-      <div><div class="k">COLD STARTS</div><div class="v">${k.coldStarts}</div></div><div><div class="k">BROKEN SEQUENCES</div><div class="v">${k.breaks}</div></div>
+      <div><div class="k">COLD STARTS CC / EAF</div><div class="v">${k.coldStarts} / ${k.eafColdStarts}</div></div><div><div class="k">BROKEN SEQUENCES</div><div class="v">${k.breaks}</div></div>
       <div><div class="k">STEEL WAITING</div><div class="v">${Math.round(k.waitMin)} min</div></div><div><div class="k">FORCED STOPS</div><div class="v">${s.forcedRepairs + s.forcedTundish}</div></div></div>
-    <p class="fine">Buckets prepared ${s.buckets} · repairs ${s.repairs} · tundish changes ${s.tundishChanges} · mold changes ${s.moldChanges} · voluntary drains ${s.drains} · breakdowns ${s.breakdowns} · EAF hold ${Math.round(s.eafHoldMin)} min · ladle wait ${Math.round(s.ladleWaitMin)} min · ${k.backlog} heats left in the order book</p>
+    <p class="fine">Buckets prepared ${s.buckets} · repairs ${s.repairs} · tundish changes ${s.tundishChanges} · mold changes ${s.moldChanges} · caster drains ${s.drains} · furnace drains ${s.eafDrains} · breakdowns ${s.breakdowns} · EAF hold ${Math.round(s.eafHoldMin)} min · ladle wait ${Math.round(s.ladleWaitMin)} min · ${k.backlog} heats left in the order book</p>
     <button id="btn-again">RESTART</button> <a href="config.html${esc(location.search)}" class="cfg">Configure</a>`;
   document.getElementById('btn-again').onclick = newSim;
 }

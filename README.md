@@ -30,17 +30,21 @@ file, or shared as a link (`index.html?cfg=…`). A link wins over what the brow
   adds or removes EAF time.
 - **EAF.** Tap-to-tap from Times & rules. Drag the right edge to hold steel (orange hatching). Refractory
   health drops 100/N % per heat; plan a repair before it runs out or a forced repair is inserted.
+- **EAF cold start.** Normally the furnace keeps a hot heel. After a furnace drain, a forced repair, or more
+  than the configured idle time (stops included), the furnace is empty. Its next heat then gets extra
+  melting time plus extra scrap buckets, each bucket also adding its EAF time. The prefix of that EAF
+  piece is drawn as COLD START. At the start of the horizon the furnaces are assumed to hold a heel.
 - **LF** lasts from when the ladle arrives until the caster is ready. It is never shorter than the grade's
   LF minimum and holds at most the configured extra time; after that the ladle waits at the caster.
 - **Casting time** = ladle size ÷ casting rate (t/h). The rate is set per mold, grade and billet length; an
   empty cell uses the mold's base rate. A caster piece can be slowed down (up to the configured %) to keep
   heats back to back.
 - **Casters** only take heats whose mold they have installed. A different mold inserts a mold change. A gap
-  larger than the tolerance, a mold change, a voluntary drain, a breakdown, maintenance or the first heat on
+  larger than the tolerance, a mold change, a caster drain, a breakdown, maintenance or the first heat on
   a caster means a **cold start** (time per mold) with a new tundish. Switching grade group inside a sequence
   inserts a flying tundish change. Tundish health drops 100/N % per heat.
-- **Planned stops** are cards you drag onto the board: refractory repair (EAF), tundish change (caster) and
-  voluntary drain (caster, ends the sequence on purpose). Dropped over the plan, they insert themselves and
+- **Planned stops** are cards you drag onto the board: refractory repair (EAF), furnace drain (EAF, leaves it
+  empty), tundish change (caster) and caster drain (ends the sequence on purpose). Dropped over the plan, they insert themselves and
   push the rest of the row.
 - **Disruptions** (Simulation tab): random variation of process times, random breakdowns, and planned
   maintenance windows per line.
@@ -48,7 +52,7 @@ file, or shared as a link (`index.html?cfg=…`). A link wins over what the brow
 ## KPIs
 
 Heats and tons cast, cast rate (t/h), caster utilization (casting time ÷ elapsed time, cold starts
-excluded), cold starts and broken sequences, and minutes of steel waiting (EAF hold + ladle wait).
+excluded), cold starts (caster and EAF) and broken sequences, and minutes of steel waiting (EAF hold + ladle wait).
 
 ## Files
 
@@ -59,7 +63,7 @@ excluded), cold starts and broken sequences, and minutes of steel waiting (EAF h
 - `config.html`: the configuration pages.
 - `test/model.js` (`npm test`): runs five plant setups through a full horizon with the auto-fill helper and checks
   the rules. Nothing overlaps on a line, stages keep their order and transfers, casters have the mold, buckets
-  are ready on time, and first heats get a cold start. It also runs minute by minute with variation and
+  are ready on time, first heats get a cold start, and an EAF heat after an empty furnace starts cold. It also runs minute by minute with variation and
   breakdowns, and checks the configuration's sanitizing and link round-trip.
 - `test/layout.js` (`npm run test:layout`, needs Playwright): opens a small, the default and a large plant, and
   every configuration page, on six phone/tablet/desktop viewports. It checks layout, saves screenshots in

@@ -101,7 +101,7 @@ async function launch(){
         piecesReadable: m.minPieceW >= 40,
         rowsTouchable: !dev.touch || m.rowH >= 44,
         allCardsVisible: m.cardsVisible === m.cards,
-        toolsVisible: m.toolsVisible === 3,
+        toolsVisible: m.toolsVisible === 4,
         cardsWideEnough: m.smallestCard >= 150,
         pauseTouchable: !dev.touch || (m.pauseH >= 32 && m.pauseW >= 60),
         queuePlacement: dev.kind === 'desktop' ? (m.rows <= 5 ? m.queueBelow : !m.queueBelow) : true,

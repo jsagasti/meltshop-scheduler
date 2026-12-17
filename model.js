@@ -18,7 +18,8 @@ const LINE_TYPES = [
 const TOOLS = {
   REPAIR:{ rowType:'EAF', durKey:'repairDur', label:'Refractory repair' },
   TD:{ rowType:'CC', durKey:'tdDur', label:'Tundish change' },
-  DRAIN:{ rowType:'CC', durKey:'drainDur', label:'Voluntary drain' },
+  EDRAIN:{ rowType:'EAF', durKey:'eafDrainDur', label:'Furnace drain' },
+  DRAIN:{ rowType:'CC', durKey:'drainDur', label:'Caster drain' },
 };
 const GROUP_COLORS = ['#4F8BEB', '#C46FD9', '#E36FA0', '#9CC453', '#5AC8C8', '#D98E4F'];
 
@@ -29,12 +30,16 @@ const FIELDS = [
   { path:'times.eafTapToTap', page:'times', group:'EAF', label:'Tap-to-tap with the default number of buckets', unit:'min', def:55, min:10, max:300 },
   { path:'times.refractoryLife', page:'times', group:'EAF', label:'Heats between refractory repairs', unit:'heats', def:3, min:1, max:50, int:true, help:'Health drops 100/N % per heat. A heat that would run the furnace below zero is outlined red; if it starts anyway a forced repair is inserted.' },
   { path:'times.repairDur', page:'times', group:'EAF', label:'Planned refractory repair (gunning)', unit:'min', def:10, min:1, max:600 },
-  { path:'times.repairForcedDur', page:'times', group:'EAF', label:'Forced refractory repair', unit:'min', def:120, min:1, max:1440 },
+  { path:'times.repairForcedDur', page:'times', group:'EAF', label:'Forced refractory repair', unit:'min', def:120, min:1, max:1440, help:'The furnace is emptied for it: the next heat is a cold start.' },
+  { path:'times.eafDrainDur', page:'times', group:'EAF', label:'Furnace drain (tap the hot heel)', unit:'min', def:15, min:1, max:600, help:'Planned stop that leaves the furnace empty: the next heat is a cold start.' },
+  { path:'times.eafColdExtraMin', page:'times', group:'EAF', label:'Cold start: extra melting time', unit:'min', def:15, min:0, max:300, help:'Added to the first heat in an empty furnace (no hot heel), on top of the time for its extra buckets.' },
+  { path:'times.eafColdIdleMin', page:'times', group:'EAF', label:'Idle time that empties the furnace', unit:'min', def:240, min:0, max:4320, help:'An EAF idle longer than this between heats (stops included) starts the next heat cold. 0 = never.' },
 
   { path:'buckets.defaultPerHeat', page:'times', group:'Scrap buckets', label:'Buckets per heat (default)', unit:'buckets', def:2, min:1, max:6, int:true, help:'Each order can override it, and each heat in the queue can be changed with − / +.' },
   { path:'buckets.prepMin', page:'times', group:'Scrap buckets', label:'Bucket preparation time', unit:'min', def:20, min:1, max:240 },
   { path:'buckets.rechargeEvery', page:'times', group:'Scrap buckets', label:'Time between charges in the EAF', unit:'min', def:20, min:1, max:180, help:'Bucket 1 must be ready when the EAF starts, bucket 2 this many minutes later, bucket 3 twice as late, and so on.' },
   { path:'buckets.eafPerExtraBucket', page:'times', group:'Scrap buckets', label:'EAF time per extra bucket', unit:'min', def:4, min:0, max:60, help:'Added to tap-to-tap for every bucket above the default, taken off for every bucket below.' },
+  { path:'buckets.eafColdExtraBuckets', page:'times', group:'Scrap buckets', label:'Extra buckets for a cold start in the EAF', unit:'buckets', def:1, min:0, max:4, int:true, help:'Scrap to replace the missing hot heel. Each one also adds the EAF time per extra bucket.' },
   { path:'buckets.maxLeadMin', page:'times', group:'Scrap buckets', label:'Earliest a bucket may be ready before its charge', unit:'min', def:120, min:0, max:1440, help:'Limits how far ahead buckets are prepared (number of buckets, yard space). Buckets are prepared as late as possible within this window.' },
 
   { path:'times.gapEL', page:'times', group:'Transfers and LF', label:'Transfer EAF → LF', unit:'min', def:10, min:0, max:120 },
@@ -219,7 +224,7 @@ class Model {
     this.now = 0; this.finished = false;
     this.heats = []; this.backlog = []; this.blocks = [];
     this.nextHeat = 101; this.nextSeq = 1;
-    this.stats = { cast:0, tons:0, coldStarts:0, breaks:0, forcedRepairs:0, forcedTundish:0, repairs:0, tundishChanges:0, moldChanges:0, drains:0, breakdowns:0, buckets:0, eafHoldMin:0, ladleWaitMin:0 };
+    this.stats = { cast:0, tons:0, coldStarts:0, breaks:0, forcedRepairs:0, forcedTundish:0, repairs:0, tundishChanges:0, moldChanges:0, drains:0, eafDrains:0, eafColdStarts:0, breakdowns:0, buckets:0, eafHoldMin:0, ladleWaitMin:0 };
     this.log = []; this.listeners = [];
     for (const d of c.sim.downtime){ const r = this.rows.findIndex(x => x.id === d.line); if (r < 0) continue;
       const start = ((timeToMin(d.at) - c.sim.startMin) % 1440 + 1440) % 1440;
@@ -268,6 +273,7 @@ class Model {
       case 'REPAIR': return (b.forced ? 'FORCED REPAIR ' : 'REFRACTORY ') + d;
       case 'MOLD': return `MOLD → ${b.mold} ` + d;
       case 'DRAIN': return 'DRAIN ' + d;
+      case 'EDRAIN': return 'EMPTY FURNACE ' + d;
       case 'BUCKET': return `${b.heat.name} B${b.k + 1}`;
       case 'BREAKDOWN': return 'BREAKDOWN ' + d;
       case 'DOWNTIME': return 'MAINTENANCE ' + d;
@@ -305,6 +311,8 @@ class Model {
   pieceAt(row, t){ for (const p of this.rowPieces(row)) if (t >= p.start && t <= this.stEnd(p)) return p; return null; }
   wearFor(type){ return 100 / (type === 'EAF' ? this.cfg.times.refractoryLife : this.cfg.times.tundishLife); }
   bucketsOf(h){ return this.blocks.filter(b => b.kind === 'BUCKET' && b.heat === h); }
+  /** buckets a heat needs: its own plus the extra scrap of a cold start in an empty furnace */
+  bucketsNeeded(h){ return h.buckets + (h.stages.EAF.startup ? this.cfg.buckets.eafColdExtraBuckets : 0); }
 
   // ---------- placing heats ----------
   computeTriple(heat, dropType, dropRow, startAtDrop){
@@ -339,7 +347,7 @@ class Model {
   unplaceHeat(heat){
     if (!heat.placed || ORDER.some(t => heat.stages[t].state !== 'planned')) return false;
     heat.placed = false;
-    for (const t of ORDER){ const st = heat.stages[t]; st.state = 'queued'; st.start = null; st.row = -1; st.dur = st.nomDur; st.userDur = st.nomDur; st.flags = []; st.startup = false; }
+    for (const t of ORDER){ const st = heat.stages[t]; st.state = 'queued'; st.start = null; st.row = -1; st.dur = st.nomDur; st.userDur = st.nomDur; st.flags = []; st.startup = false; st.coldCause = null; }
     this.heats.splice(this.heats.indexOf(heat), 1);
     let i = this.backlog.findIndex(h => h.id > heat.id); if (i < 0) i = this.backlog.length;
     this.backlog.splice(i, 0, heat);
@@ -374,7 +382,7 @@ class Model {
     return best ? this.placeHeat(heat, best.p) : null;
   }
 
-  // ---------- planner blocks: repair, tundish change, voluntary drain ----------
+  // ---------- planner blocks: repair, furnace drain, tundish change, caster drain ----------
   placeTool(kind, row, start){
     const tool = TOOLS[kind]; if (!tool) return null;
     const dur = this.toolDur(kind);
@@ -419,7 +427,7 @@ class Model {
     const eRow = (handle === 'EAF' && rowTo != null && this.rows[rowTo].type === 'EAF') ? rowTo : E.row;
     const cRow = (handle === 'CC' && rowTo != null && this.ccAllows(rowTo, heat.mold)) ? rowTo : C.row;
     const lRow = (handle === 'LF' && rowTo != null && this.rows[rowTo].type === 'LF' && L.state === 'planned') ? rowTo : L.row;
-    const eS = eMov ? E.start + delta : E.start, eDur = E.userDur;
+    const eS = eMov ? E.start + delta : E.start, eDur = E.userDur + this.startupPart(E);
     const cS = cMov ? C.start + delta : C.start, cDur = C.dur;
     const eEnd = E.state === 'planned' ? eS + eDur : this.stEnd(E);
     const lS = L.state === 'planned' ? eEnd + t.gapEL : L.start;
@@ -431,11 +439,11 @@ class Model {
     const E = heat.stages.EAF, L = heat.stages.LF, C = heat.stages.CC, t = this.cfg.times;
     const st = heat.stages[type];
     if (type === 'LF' || st.state === 'done' || st.state === 'queued') return null;
-    const sp = type === 'CC' ? this.startupPart(st) : 0;
+    const sp = this.startupPart(st);
     newDur = Math.max(st.nomDur + sp, newDur);
     if (type === 'CC') newDur = Math.min(newDur, Math.round(st.nomDur * (1 + t.ccStretchPct / 100)) + sp);
     if (st.state === 'running' && st.start + newDur <= this.now) newDur = this.now - st.start + this.cfg.sim.snap;
-    if (type === 'CC') return { eS:E.start, eDur:E.userDur, eRow:E.row, lS:L.start, lDur:L.dur, lRow:L.row, cS:C.start, cDur:newDur, cRow:C.row, eChanged:false, cChanged:true, lChanged:false };
+    if (type === 'CC') return { eS:E.start, eDur:E.userDur + this.startupPart(E), eRow:E.row, lS:L.start, lDur:L.dur, lRow:L.row, cS:C.start, cDur:newDur, cRow:C.row, eChanged:false, cChanged:true, lChanged:false };
     const eEnd = E.start + newDur, lS = L.state === 'planned' ? eEnd + t.gapEL : L.start;
     let cS = C.start, lDur = Math.min(cS - t.gapLC - lS, L.minDur + t.lfMaxHold);
     if (lDur < L.minDur && C.state === 'planned'){ cS = lS + L.minDur + t.gapLC; lDur = L.minDur; }
@@ -452,7 +460,7 @@ class Model {
   }
   applyPreview(heat, pv){
     const E = heat.stages.EAF, L = heat.stages.LF, C = heat.stages.CC;
-    if (pv.eChanged){ E.start = pv.eS; E.userDur = pv.eDur; E.dur = pv.eDur; E.row = pv.eRow; if (E.state === 'running') E.actualEnd = E.start + Math.max(5, Math.round(E.dur * E.varFactor)); }
+    if (pv.eChanged){ E.start = pv.eS; E.userDur = pv.eDur - this.startupPart(E); E.dur = pv.eDur; E.row = pv.eRow; if (E.state === 'running') E.actualEnd = E.start + Math.max(5, Math.round(E.dur * E.varFactor)); }
     if (L.state === 'planned'){ L.start = pv.lS; L.row = pv.lRow; }
     L.dur = pv.lDur;
     if (pv.cChanged){ C.start = pv.cS; C.dur = pv.cDur; C.userDur = pv.cDur - this.startupPart(C); C.row = pv.cRow; if (C.state === 'running') C.actualEnd = C.start + Math.max(5, Math.round(C.dur * C.varFactor)); }
@@ -475,7 +483,7 @@ class Model {
 
   // ---------- planning: derived blocks + constraints ----------
   replan(){
-    for (let i = 0; i < 2; i++){ this.deriveBuckets(); this.deriveCasterBlocks(); this.resolveConstraints(); }
+    for (let i = 0; i < 2; i++){ this.deriveEafCold(); this.deriveBuckets(); this.deriveCasterBlocks(); this.resolveConstraints(); }
     this.deriveBuckets(); this.markLate();
   }
   /** scrap buckets: bucket k of a heat must be ready at EAF start + k × rechargeEvery. Planned buckets are rebuilt
@@ -488,7 +496,7 @@ class Model {
     const jobs = [];
     for (const h of this.heats){ if (!h.placed) continue; const E = h.stages.EAF; if (E.state === 'done') continue;
       const have = new Set(this.bucketsOf(h).map(b => b.k));
-      for (let k = 0; k < h.buckets; k++) if (!have.has(k)) jobs.push({ h, k, due:E.start + k * B.rechargeEvery }); }
+      for (let k = 0; k < this.bucketsNeeded(h); k++) if (!have.has(k)) jobs.push({ h, k, due:E.start + k * B.rechargeEvery }); }
     jobs.sort((a, b) => b.due - a.due || b.h.id - a.h.id || b.k - a.k);
     const d = B.prepMin;
     for (const j of jobs){
@@ -501,6 +509,19 @@ class Model {
       busy.get(best.r).push([best.s, best.s + d]);
       this.blocks.push(b);
     }
+  }
+  /** an EAF heat is a cold start (no hot heel: more scrap, longer melting) after a furnace drain, a forced repair,
+      or when the furnace stood idle longer than eafColdIdleMin. The furnace is assumed to hold a heel at the start. */
+  deriveEafCold(){
+    const t = this.cfg.times;
+    for (const r of this.rowsOfType('EAF')){
+      let empty = null, prevEnd = 0;
+      for (const p of this.rowPieces(r)){
+        if (p.isBlock){ if (p.kind === 'EDRAIN') empty = 'drain'; else if (p.kind === 'REPAIR' && p.forced) empty = 'repair'; continue; }
+        if (p.state === 'planned'){
+          const idle = t.eafColdIdleMin > 0 && p.start - prevEnd > t.eafColdIdleMin + EPS ? 'idle' : null;
+          this.setStartup(p, empty || idle); }
+        empty = null; prevEnd = this.stEnd(p); } }
   }
   /** mold changes, flying tundish changes for a grade-group switch and cold starts follow from the caster sequence */
   deriveCasterBlocks(){
@@ -542,7 +563,9 @@ class Model {
     }
   }
   coldStartFor(mold){ return moldOf(this.cfg, mold).coldStart; }
-  startupPart(p){ return p.startup ? this.coldStartFor(p.mold) : 0; }
+  /** extra time of a cold start: per mold on a caster; extra melting plus the extra buckets in an EAF */
+  startupPart(p){ if (!p.startup) return 0; const c = this.cfg;
+    return p.type === 'EAF' ? c.times.eafColdExtraMin + c.buckets.eafColdExtraBuckets * c.buckets.eafPerExtraBucket : this.coldStartFor(p.mold); }
   castDur(p){ return p.dur - this.startupPart(p); }
   setStartup(p, cause){ p.coldCause = cause || null; if (!!p.startup === !!cause) return; p.startup = !!cause; p.dur = p.userDur + this.startupPart(p); }
   /** slows down the back-to-back chain of caster heats ending at `last` (up to ccStretchPct each) to absorb `gap`; returns the gap left */
@@ -569,7 +592,7 @@ class Model {
     for (let it = 0; it < 8; it++){
       // 1. planned EAF back to its own length and not before its scrap is ready; LF starts when the ladle arrives
       for (const h of this.heats){ if (!h.placed) continue; const E = h.stages.EAF, L = h.stages.LF;
-        if (E.state === 'planned'){ E.dur = E.userDur;
+        if (E.state === 'planned'){ E.dur = E.userDur + this.startupPart(E);
           let need = E.start; for (const b of this.bucketsOf(h)) need = Math.max(need, b.start + b.dur - b.k * rec);
           if (need > E.start + EPS){ E.start = need; if (!E.flags.includes('scrap')) E.flags.push('scrap'); } }
         if (L.state === 'planned') L.start = this.stEnd(E) + t.gapEL; }
@@ -629,6 +652,7 @@ class Model {
       st.actualMin = Math.max(5, Math.round(st.minDur * st.varFactor));
       st.actualEnd = Math.max(st.start + st.actualMin, st.start + st.dur);
     } else st.actualEnd = st.start + Math.max(5, Math.round(st.dur * st.varFactor));
+    if (st.type === 'EAF' && st.startup){ s.eafColdStarts++; this.emit(`${row.id} empty furnace (${{ drain:'drained', repair:'after forced repair', idle:'idle too long' }[st.coldCause] || st.coldCause}) · cold start for ${h.name} · +${this.startupPart(st)} min, ${this.bucketsNeeded(h)} buckets`, 'warn', { kind:'eafCold' }); }
     if (st.type === 'EAF'){ const wear = this.wearFor('EAF'); row.health = Math.max(0, row.health - wear); if (row.health < wear - EPS) this.emit(`${row.id} refractory at ${Math.round(row.health)}% · repair before the next heat`, 'warn', { kind:'refractoryLow' }); }
     if (st.type === 'CC'){
       const L = h.stages.LF, wait = L.state === 'done' ? st.start - (L.actualEnd + t.gapLC) : 0;
@@ -645,7 +669,7 @@ class Model {
       const maxDur = Math.round(st.nomDur * (1 + t.ccStretchPct / 100)) + this.startupPart(st);
       if (next && next.start > this.now + EPS && next.start - st.start <= maxDur + EPS){ st.dur = next.start - st.start; st.userDur = st.dur - this.startupPart(st); st.actualEnd = next.start; if (!st.flags.includes('slowed')) st.flags.push('slowed'); return; } }
     st.state = 'done';
-    if (st.type === 'EAF'){ const extra = st.dur - st.nomDur; if (extra > EPS){ s.eafHoldMin += extra; if (!st.flags.includes('hold')) st.flags.push('hold'); this.emit(`${h.name} held ${Math.round(extra)} min in ${this.rows[st.row].id}`, 'warn', { kind:'hold' }); } }
+    if (st.type === 'EAF'){ const extra = st.dur - st.nomDur - this.startupPart(st); if (extra > EPS){ s.eafHoldMin += extra; if (!st.flags.includes('hold')) st.flags.push('hold'); this.emit(`${h.name} held ${Math.round(extra)} min in ${this.rows[st.row].id}`, 'warn', { kind:'hold' }); } }
     if (st.type === 'CC'){ h.done = true; s.cast++; s.tons += h.tons; this.emit(`${h.name} cast on ${this.rows[st.row].id} · ${h.grade} ${h.mold} · ${h.tons} t`, 'ok', { kind:'cast' }); }
   }
   blockStarted(b){
@@ -655,7 +679,8 @@ class Model {
       case 'TD': s.tundishChanges++; if (b.forced) s.forcedTundish++; this.emit(`${row.id} ${b.forced ? 'forced ' : ''}tundish change`, b.forced ? 'bad' : '', { kind:'tundish' }); break;
       case 'REPAIR': s.repairs++; if (b.forced) s.forcedRepairs++; this.emit(`${row.id} ${b.forced ? 'forced ' : ''}refractory repair`, b.forced ? 'bad' : '', { kind:'repair' }); break;
       case 'MOLD': s.moldChanges++; this.emit(`${row.id} mold change to ${b.mold}`, '', { kind:'mold' }); break;
-      case 'DRAIN': s.drains++; this.emit(`${row.id} voluntary drain · sequence ends`, '', { kind:'drain' }); break;
+      case 'DRAIN': s.drains++; this.emit(`${row.id} caster drain · sequence ends`, '', { kind:'drain' }); break;
+      case 'EDRAIN': s.eafDrains++; this.emit(`${row.id} furnace drained · next heat is a cold start`, '', { kind:'eafDrain' }); break;
       case 'BREAKDOWN': s.breakdowns++; this.emit(`${row.id} BREAKDOWN · out for ${Math.round(b.dur)} min`, 'bad', { kind:'breakdown' }); break;
       case 'DOWNTIME': this.emit(`${row.id} maintenance · ${Math.round(b.dur)} min`, '', { kind:'downtime' }); break;
     }
@@ -744,7 +769,7 @@ class Model {
       const st = C.start + this.startupPart(C), en = Math.min(this.stEnd(C), this.now); if (en > st) casting += en - st; }
     const hours = this.now / 60;
     return { heats:s.cast, tons:s.tons, tph: hours > 0 ? s.tons / hours : 0, ccUtil: this.now > 0 ? casting / (this.now * cc.length) : 0,
-      coldStarts:s.coldStarts, breaks:s.breaks, waitMin:s.eafHoldMin + s.ladleWaitMin, eafHoldMin:s.eafHoldMin, ladleWaitMin:s.ladleWaitMin,
+      coldStarts:s.coldStarts, eafColdStarts:s.eafColdStarts, breaks:s.breaks, waitMin:s.eafHoldMin + s.ladleWaitMin, eafHoldMin:s.eafHoldMin, ladleWaitMin:s.ladleWaitMin,
       planned:this.heats.filter(h => h.placed && !h.done).length, backlog:this.backlog.length };
   }
   summary(){ return Object.assign({ now:this.clock(this.now), day:this.day(this.now), finished:this.finished,
